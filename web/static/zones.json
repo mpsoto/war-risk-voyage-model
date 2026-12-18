@@ -1,0 +1,23 @@
+{
+  "note": "ILLUSTRATIVE boundaries drawn by hand for the front-page map. Slice 1 replaces them with the boundaries in the current JWC Listed Areas circular (LMA) and cites it in docs/sources.md. Do not use these for pricing until then.",
+  "zones": [
+    {
+      "id": "hormuz",
+      "name": "Strait of Hormuz",
+      "kind": "chokepoint",
+      "ring": [[55.6, 26.0], [56.2, 25.95], [56.9, 26.2], [57.2, 26.9], [56.6, 27.25], [55.8, 26.95], [55.4, 26.55], [55.6, 26.0]]
+    },
+    {
+      "id": "gulf_of_oman",
+      "name": "Gulf of Oman",
+      "kind": "approach",
+      "ring": [[56.9, 26.2], [56.4, 24.4], [58.6, 22.6], [61.8, 24.9], [61.6, 25.3], [57.6, 25.8], [57.2, 26.9], [56.9, 26.2]]
+    },
+    {
+      "id": "persian_gulf",
+      "name": "Persian Gulf",
+      "kind": "inside",
+      "ring": [[48.0, 30.2], [50.2, 29.9], [51.4, 28.0], [53.4, 26.9], [55.4, 26.55], [55.6, 26.0], [54.2, 24.3], [52.0, 23.9], [51.0, 24.6], [50.1, 26.2], [48.6, 28.0], [48.0, 30.2]]
+    }
+  ]
+}
