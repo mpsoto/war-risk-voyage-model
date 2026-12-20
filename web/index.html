@@ -93,6 +93,12 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
 .step{background:var(--sea2);border-radius:12px;padding:20px}
 .step b{display:block;font-size:20px;margin-bottom:6px}
 .step.vs{background:var(--ink);color:var(--sea)}
+#model h3{font-size:clamp(22px,3vw,28px);margin:40px 0 6px}
+#model .small{font-size:14px;color:var(--dim)}
+.est{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 16px;margin:16px 0 20px}
+.est label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--dim)}
+.est input,.est select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--sea2);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
+.est-t td b{font-size:17px}.est-t .m{display:block;font-size:13px;color:var(--dim)}
 </style>
 <section id="model" class="band">
   <div class="wrap">
@@ -104,6 +110,19 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
       <div class="step"><b>Diversion cost</b>Extra days, fuel and charter hire for the long way round.</div>
       <div class="step vs"><b>Breakeven</b>The premium level at which diverting wins. Model in progress.</div>
     </div>
+    <h3 id="est-h">War-risk premium estimate</h3>
+    <p class="small">Educational estimate, not a quote. One additional premium (AP) per 7 days inside the Joint War Committee listed area, at the highest quoted rate among the areas the route touches, times hull value. Fuel, hire and expected loss come next.</p>
+    <form id="est" class="est" onsubmit="return false">
+      <label>Voyage date<input type="date" id="e-date"></label>
+      <label>Hull value, USD<input type="number" id="e-hull" min="1000000" step="1000000" value="100000000"></label>
+      <label>Speed, knots<input type="number" id="e-speed" min="5" max="25" step="0.5" value="13"></label>
+      <label>Vessel<select id="e-vessel"><option value="crude">Crude tanker</option><option value="clean">Clean (product) tanker</option><option value="other">Other</option></select></label>
+      <label>Point in quoted range<select id="e-point"><option value="mid">Mid</option><option value="low">Low</option><option value="high">High</option></select></label>
+      <label>Exposure multiplier (your assumption)<input type="number" id="e-link" min="0.5" max="5" step="0.1" value="1"></label>
+      <label>Crew basic wages per day, USD (total)<input type="number" id="e-wage" min="0" step="100" value="0"></label>
+    </form>
+    <div class="scroll"><table class="est-t"><thead><tr><th>Route</th><th>Days (in listed area)</th><th>AP periods</th><th>Rate used</th><th>War premium</th><th>Crew war bonus</th></tr></thead><tbody id="est-rows"></tbody></table></div>
+    <ul class="small" id="est-notes"></ul>
   </div>
 </section>
 
@@ -129,6 +148,7 @@ footer p{max-width:900px;margin:0 auto 8px}
   <p>Coastline: Natural Earth (public domain). News: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Warnings: NGA Maritime Safety Information (US MARAD advisories linked in the source table). Thermal: NASA FIRMS. Sea state: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), not for navigation. AIS: aisstream.io (its free stream ends 31 December 2026). AIS-off events: <a href="https://globalfishingwatch.org">Powered by Global Fishing Watch</a> (CC BY-NC 4.0). Also linked, not fetched: UKMTO alerts, GPSJam, airplanes.live. Listed area: Joint War Committee circular <a href="https://lmalloyds.com/specialist-areas/underwriting/listed-areas/">JWLA-035</a> (16 September 2026, LMA); the whole map window lies inside it. The Strait, Gulf and Gulf of Oman outlines are hand-drawn analysis sub-zones, not JWC boundaries.</p>
 </footer>
 
+<script src="model.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -263,12 +283,39 @@ function renderBrief(b){
   <p class="m">${esc(b.method)}${b.sources_down.length?" Sources down or stale: "+esc(b.sources_down.join(", "))+".":""}</p>`;
   el.hidden=false}
 
+const usd=x=>"$"+Math.round(x).toLocaleString("en-US");
+let EST=null;
+function runEst(){
+  if(!EST||!window.WarRiskModel)return;const v=id=>$(id).value;
+  const inp={date:v("e-date"),hullUsd:+v("e-hull")||0,speedKn:Math.max(1,+v("e-speed")||13),vessel:v("e-vessel"),point:v("e-point"),linkFactor:+v("e-link")||1,crewWagesPerDay:+v("e-wage")||0};
+  const res=EST.routes.routes.map(r=>WarRiskModel.estimate(r,inp,EST.rates,EST.ring));
+  $("est-rows").innerHTML=res.map(e=>`<tr><td>${esc(e.name)}<span class="m">${esc(Math.round(e.totalNm).toLocaleString("en-US"))} nm</span></td><td>${e.days.toFixed(1)} <span class="m">${e.daysListed.toFixed(1)} in listed area</span></td><td>${e.periods}</td>
+  <td>${e.obs?`${e.ratePct.toFixed(2)}%<span class="m">${esc(EST.rates.areas[e.rateArea].label)}: <a href="${esc(e.obs.url)}" rel="noopener">${esc(e.obs.id)}</a>, ${esc(e.obs.published)}${e.obsAgeDays>60?` · <span class="bad">${e.obsAgeDays} days old</span>`:""}${e.obs.quote_status==="summary"?" · unverified quote":""}</span>`:'<span class="m">no quote on or before this date</span>'}</td>
+  <td><b>${usd(e.apUsd)}</b></td><td>${usd(e.crewBonusUsd)}${e.ibfDays>0?`<span class="m">${Math.max(5,Math.ceil(e.ibfDays))} days in IBF warlike area</span>`:""}</td></tr>`).join("");
+}
+async function bootEst(I){
+  try{const [routes,rates,z]=await Promise.all([getJSON("static/routes.json",I.routes),getJSON("static/rates.json",I.rates),getJSON("static/zones.json",I.zones)]);
+    EST={routes,rates,ring:(z.listed_areas[0]||{}).ring};
+    $("e-date").value=new Date().toISOString().slice(0,10);
+    $("est-notes").innerHTML=[
+      "Rates: most recent dated observation for each area on or before the voyage date, from the project's cited pricing notes. Quotes are for any vessel; the clean-tanker factor ×"+rates.type_factor.clean_over_crude+" is the June 2026 clean/crude split from BRS (H02/H03), assumed to carry over.",
+      "Exposure multiplier: brokers say ships linked to certain countries pay more but publish no figure, so it is yours to set (1 = none).",
+      "Routes are rough hand-drawn lanes; distances are great-circle sums between waypoints, so real ones run longer. Each assumes the cargo is available at that load port.",
+      "Crew bonus: IBF warlike area (Persian Gulf, Hormuz): one extra day of basic wage per day inside, at least five days. Gulf of Oman extended-risk waters pay it only if attacked, so the Fujairah route shows none.",
+      "Speed and hull value are example inputs (the $100m hull is Bloomberg's illustration, 18 Dec 2026)."
+    ].map(t=>`<li>${t}</li>`).join("");
+    for(const id of["e-date","e-hull","e-speed","e-vessel","e-point","e-link","e-wage"])$(id).addEventListener("input",runEst);
+    runEst();
+  }catch(e){$("est-rows").innerHTML=`<tr><td colspan="6">Couldn't load the estimator data: ${esc(e.message)}</td></tr>`}
+}
+
 async function boot(){
   const I=window.__INLINE__||{};
   try{[coast,zones,D]=await Promise.all([getJSON("static/coast.json",I.coast),getJSON("static/zones.json",I.zones).then(z=>{listed=z.listed_areas||[];return z.zones}),getJSON("data/snapshot.json",I.snapshot)])}
   catch(e){$("stat").textContent="Couldn't load the snapshot: "+e.message;return}
   resize();render();requestAnimationFrame(frame);
   getJSON("data/brief.json",I.brief).then(renderBrief).catch(()=>{});
+  bootEst(I);
   const ro=new ResizeObserver(resize);ro.observe(cv);
 }
 boot();
