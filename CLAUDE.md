@@ -45,3 +45,7 @@ Python 3.12, stdlib-first ingest (only `websockets` extra), static front page (v
 - Dark-activity detection is a **pricing risk signal only**. Build nothing that helps a vessel avoid detection, evade sanctions or hide its position, and don't single out individual vessels as wrongdoers.
 - Respect every source's terms, rate limits and attribution. Prefer official APIs and feeds over scraping; never scrape sites whose terms forbid it.
 - Keep the front page fast on a phone: one canvas, no heavy map library unless it earns its weight.
+- No paid APIs (LLM or data) without Miguel's approval: the twice-daily brief stays deterministic unless he approves a paid model in `INPUT_NEEDED.md`.
+- A source that refuses automated requests (e.g. MARAD's HTTP 403) is dropped or replaced by its official feed, never worked around (no header spoofing, proxies or retries past a refusal).
+- Vessels without a recent position, and AIS-off events, stay unnamed on the page.
+- Front-page look: printed nautical chart (white sea, buff land, shallow-water tint, magenta analysis zones, brown JWC listed-area line, scaled neatline border, Barlow type), light and dark themes from CSS variables that the canvas reads. Keep it; it was chosen to stay clearly different from the tomahawk-technology.com reference.
