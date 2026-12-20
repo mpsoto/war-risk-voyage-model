@@ -75,6 +75,7 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
   <div class="wrap legend">
     <span style="--c:var(--ship)">Vessel transmitting AIS, with its recent track</span>
     <span style="--c:#6f8584">Vessel silent for over 4 hours</span>
+    <span style="--c:#c9a7ff">AIS switched off for 6h or more, last 7 days (Global Fishing Watch; position rounded)</span>
     <span style="--c:var(--heat)">Thermal detection, last 24h (mostly flares and fires)</span>
     <span style="--c:var(--risk)">Risk area or pinned warning</span>
   </div>
@@ -119,8 +120,8 @@ footer p{max-width:900px;margin:0 auto 8px}
   </div>
 </section>
 <footer>
-  <p>Educational project. Nothing here is an insurance quote, a navigational aid or advice. Only ships transmitting AIS appear, and coverage in the Gulf is incomplete; a silent ship is not evidence of wrongdoing.</p>
-  <p>Coastline: Natural Earth (public domain). News: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Warnings: NGA Maritime Safety Information (US MARAD advisories linked in the source table). Thermal: NASA FIRMS. Sea state: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), not for navigation. AIS: aisstream.io (its free stream ends 31 December 2026). Listed area: Joint War Committee circular <a href="https://lmalloyds.com/specialist-areas/underwriting/listed-areas/">JWLA-035</a> (16 September 2026, LMA); the whole map window lies inside it. The Strait, Gulf and Gulf of Oman outlines are hand-drawn analysis sub-zones, not JWC boundaries.</p>
+  <p>Educational project. Nothing here is an insurance quote, a navigational aid or advice. Only ships transmitting AIS appear, and coverage in the Gulf is incomplete; a silent ship or an AIS-off event is not evidence of wrongdoing.</p>
+  <p>Coastline: Natural Earth (public domain). News: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Warnings: NGA Maritime Safety Information (US MARAD advisories linked in the source table). Thermal: NASA FIRMS. Sea state: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), not for navigation. AIS: aisstream.io (its free stream ends 31 December 2026). AIS-off events: <a href="https://globalfishingwatch.org">Powered by Global Fishing Watch</a> (CC BY-NC 4.0). Also linked, not fetched: UKMTO alerts, GPSJam, airplanes.live. Listed area: Joint War Committee circular <a href="https://lmalloyds.com/specialist-areas/underwriting/listed-areas/">JWLA-035</a> (16 September 2026, LMA); the whole map window lies inside it. The Strait, Gulf and Gulf of Oman outlines are hand-drawn analysis sub-zones, not JWC boundaries.</p>
 </footer>
 
 <script>
@@ -199,6 +200,9 @@ function frame(now){
     const p=reduce?.5:(Math.sin(t*2+h.lon*7)+1)/2;const r=2+Math.min(6,Math.sqrt(h.frp||1))*.6;
     cx.fillStyle=`rgba(255,179,138,${.15+.15*p})`;cx.beginPath();cx.arc(x,y,r*2.4,0,7);cx.fill();
     cx.fillStyle="#ffb38a";cx.beginPath();cx.arc(x,y,r*.6,0,7);cx.fill()}
+  // AIS-off (gap) events: hollow diamond at the rounded position, no vessel identity
+  for(const g of(D.gaps||[])){const[x,y]=proj.f(g.lon,g.lat);if(x<0||x>W||y<0||y>H)continue;
+    cx.strokeStyle="#c9a7ff";cx.lineWidth=1.4;cx.beginPath();cx.moveTo(x,y-6);cx.lineTo(x+6,y);cx.lineTo(x,y+6);cx.lineTo(x-6,y);cx.closePath();cx.stroke()}
   // warning rings
   for(const w of D.warnings)for(const p of(w.points||[]).slice(0,1)){const[x,y]=proj.f(...p);
     for(let k=0;k<3;k++){const ph=reduce?k/3:((t/2.4+k/3)%1);cx.strokeStyle=`rgba(255,90,78,${1-ph})`;cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,6+ph*34,0,7);cx.stroke()}
@@ -242,7 +246,7 @@ function render(){
   $("warn").innerHTML=D.warnings.length?D.warnings.map(x=>item(x,1)).join(""):'<li class="m">No active warnings for the area in this snapshot.</li>';
   $("news").innerHTML=D.news.length?D.news.slice(0,12).map(x=>item(x,0)).join(""):'<li class="m">No matching news in this snapshot.</li>';
   const cls={ok:"ok",stale:"skip",error:"bad",skipped:"skip",link:"skip",sample:"skip",pending:"skip"};
-  $("srcrows").innerHTML=D.sources.map(s=>`<tr><td><a href="${esc(s.url.startsWith("wss")?"https://aisstream.io":s.url)}" rel="noopener">${esc(s.name)}</a></td><td class="${cls[s.status]||""}">${esc(s.status)}${s.status!=="ok"&&s.note?" · "+esc(s.note):""}</td><td>${esc(s.count)}</td><td>${esc((s.fetched_at||"").replace("T"," ").slice(0,16))}</td><td class="small">${esc(s.license)}</td></tr>`).join("");
+  $("srcrows").innerHTML=D.sources.map(s=>`<tr><td><a href="${esc(s.home||(s.url.startsWith("wss")?"https://aisstream.io":s.url))}" rel="noopener">${esc(s.name)}</a></td><td class="${cls[s.status]||""}">${esc(s.status)}${s.status!=="ok"&&s.note?" · "+esc(s.note):""}</td><td>${esc(s.count)}</td><td>${esc((s.fetched_at||"").replace("T"," ").slice(0,16))}</td><td class="small">${esc(s.license)}</td></tr>`).join("");
 }
 
 async function boot(){

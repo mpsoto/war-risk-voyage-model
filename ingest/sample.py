@@ -112,6 +112,8 @@ def build_sample(seed: int = 7) -> dict:
     return {
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "sample": True, "sources": st,
         "vessels": vessels, "thermal": thermal, "warnings": warnings, "news": news,
+        "gaps": [{"lat": la, "lon": lo, "start": None, "end": None, "hours": h, "intentional": None, "flag": None,
+                  "kind": "gap"} for la, lo, h in [(24.4, 59.6, 14.0), (22.9, 60.8, 27.5), (25.9, 53.2, 12.5)]],
         "marine": {"lat": 26.55, "lon": 56.45, "ts": None, "wave_m": 0.6, "wave_dir": 320, "wave_s": 4.1,
                    "wind_kmh": 14, "wind_dir": 315, "vis_m": 18000},
     }

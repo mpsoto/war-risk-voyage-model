@@ -19,6 +19,15 @@ LINK_ONLY = {
     "marad": dict(name="US MARAD MSCI advisories", url="https://www.maritime.dot.gov/msci-advisories",
                   license="US Government work, public domain",
                   note="linked, not fetched: the site's CDN refuses automated requests (HTTP 403, 2026-12-20)"),
+    "ukmto": dict(name="UKMTO maritime security alerts", url="https://www.ukmto.org/maritime-security-alerts",
+                  license="Open Government Licence (ukmto.org T&Cs para 20); no endorsement implied",
+                  note="linked, not fetched: alerts load from an undocumented site API, no published feed (checked 2026-12-20)"),
+    "gpsjam": dict(name="GPSJam GNSS interference map", url="https://gpsjam.org/",
+                   license="No reuse terms published; data from airplanes.live and ADS-B Exchange",
+                   note="linked, not fetched: no licence for reuse (checked 2026-12-20)"),
+    "adsb": dict(name="airplanes.live ADS-B (aircraft over the strait)", url="https://globe.airplanes.live/?lat=26.55&lon=56.45&zoom=8",
+                 license="Non-commercial use; API rate limit 1 request/s",
+                 note="linked, not fetched: API answered 'Missing or invalid API key' (HTTP 403, 2026-12-20)"),
 }
 
 TRACK_POINTS = 24      # positions kept per vessel across runs
@@ -83,7 +92,8 @@ def append_history(snap: dict) -> None:
                 seen.add(k)
                 f.write(json.dumps({**it, "logged_at": snap["generated_at"]}) + "\n")
         f.write(json.dumps({"kind": "counts", "logged_at": snap["generated_at"],
-                            "vessels": len(snap["vessels"]), "thermal": len(snap["thermal"])}) + "\n")
+                            "vessels": len(snap["vessels"]), "thermal": len(snap["thermal"]),
+                            "gaps": len(snap.get("gaps", []))}) + "\n")
 
 
 def carry_forward(res, prev_status: dict | None, prev_items: list, now: datetime) -> None:
@@ -115,10 +125,12 @@ def build_live() -> dict:
     firms = run_source(st["firms"], S.fetch_firms)
     ais = run_source(st["ais"], S.fetch_ais)
     marine = run_source(st["marine"], S.fetch_marine)
+    gfw = run_source(st["gfw"], S.fetch_gfw)
 
     carry_forward(news, prev_st.get("gdelt"), prev.get("news", []), now)
     carry_forward(nga, prev_st.get("nga"), [w for w in prev_warn if w.get("source") == "NGA MSI"], now)
     carry_forward(firms, prev_st.get("firms"), prev.get("thermal", []), now)
+    carry_forward(gfw, prev_st.get("gfw"), prev.get("gaps", []), now)
     carry_forward(marine, prev_st.get("marine"), [prev["marine"]] if prev.get("marine") else [], now)
     links = [SourceStatus(id=k, status="link", fetched_at=utcnow(), **v) for k, v in LINK_ONLY.items()]
 
@@ -133,6 +145,7 @@ def build_live() -> dict:
         "sources": [s.dict() for s in st.values()] + [s.dict() for s in links],
         "vessels": merge_tracks(prev_vessels, ais.items, zones, now),
         "thermal": firms.items,
+        "gaps": gfw.items,
         "warnings": nga.items,
         "news": dedupe_news(news.items)[:40],
         "marine": marine.items[0] if marine.items else None,
@@ -151,7 +164,7 @@ def main() -> None:
         append_history(snap)
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
     SNAPSHOT.write_text(json.dumps(snap, separators=(",", ":")))
-    print(f"snapshot: {len(snap['vessels'])} vessels, {len(snap['thermal'])} thermal, "
+    print(f"snapshot: {len(snap['vessels'])} vessels, {len(snap['thermal'])} thermal, {len(snap.get('gaps', []))} AIS-off, "
           f"{len(snap['warnings'])} warnings, {len(snap['news'])} news")
     for s in snap["sources"]:
         print(f"  {s['id']:7s} {s['status']:8s} {s['count']:4d}  {s['note']}")

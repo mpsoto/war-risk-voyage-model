@@ -159,3 +159,30 @@ def test_parse_marine_error_payload():
     import pytest
     with pytest.raises(RuntimeError):
         S.parse_marine({"error": True, "reason": "bad"}, {}, 0, 0)
+
+
+def test_parse_gfw_gaps_keeps_no_identity():
+    # Shape from the GFW v3 Events docs example (entries/position/vessel); gap fields assumed.
+    p = {"entries": [
+        {"id": "abc", "type": "gap", "start": "2026-12-14T02:00:00.000Z", "end": "2026-12-14T20:30:00.000Z",
+         "position": {"lat": "24.437", "lon": "59.612"},
+         "vessel": {"id": "v1", "name": "SOME SHIP", "ssvid": "123456789", "flag": "PAN"}},
+        {"id": "far", "position": {"lat": "10.0", "lon": "70.0"}},
+        {"id": "gap2", "start": "x", "position": {"lat": 25.0, "lon": 57.0}, "gap": {"durationHours": 13.2, "intentionalDisabling": True}}],
+        "nextOffset": None}
+    out = S.parse_gfw_gaps(p)
+    assert len(out) == 2
+    assert out[0] == {"lat": 24.4, "lon": 59.6, "start": "2026-12-14T02:00:00.000Z", "end": "2026-12-14T20:30:00.000Z",
+                      "hours": 18.5, "intentional": None, "flag": "PAN", "kind": "gap"}
+    assert out[1]["hours"] == 13.2 and out[1]["intentional"] is True
+    assert not any(k in json.dumps(out) for k in ("SOME SHIP", "123456789", '"v1"'))
+
+
+def test_gfw_body_is_bbox_polygon():
+    b = S.gfw_body("2026-12-13", "2026-12-20")
+    ring = b["geometry"]["coordinates"][0]
+    assert ring[0] == ring[-1] and len(ring) == 5 and b["datasets"] == ["public-global-gaps-events:latest"]
+
+
+def test_sample_has_gaps():
+    assert all(g["kind"] == "gap" for g in build_sample()["gaps"])

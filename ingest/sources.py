@@ -11,10 +11,12 @@ import asyncio
 import csv
 import io
 import json
+import os
 import re
 import urllib.error
+import urllib.request
 
-from .common import BBOX, SkipSource, env_key, http_get, http_json, in_bbox
+from .common import BBOX, USER_AGENT, SkipSource, env_key, http_get, http_json, in_bbox
 
 # ---------------------------------------------------------------- registry
 SOURCES = {
@@ -25,7 +27,9 @@ SOURCES = {
     "firms": dict(name="NASA FIRMS VIIRS thermal (24h)", url="https://firms.modaps.eosdis.nasa.gov/api/area/",
                   license="NASA open data; free MAP_KEY (5,000 calls / 10 min)"),
     "ais": dict(name="aisstream.io AIS positions", url="wss://stream.aisstream.io/v0/stream",
-                license="aisstream.io free tier (no published terms); service ends 2026-12-31"),
+                license="aisstream.io free tier (no published terms); service ends 2026-12-31", home="https://aisstream.io/"),
+    "gfw": dict(name="Global Fishing Watch AIS-off events (7 days)", url="https://gateway.api.globalfishingwatch.org/v3/events",
+                license="CC BY-NC 4.0; Powered by Global Fishing Watch", home="https://globalfishingwatch.org/our-apis/"),
     "marine": dict(name="Open-Meteo marine + wind", url="https://marine-api.open-meteo.com/v1/marine",
                    license="CC BY 4.0, non-commercial free tier; not for navigation"),
 }
@@ -151,6 +155,8 @@ def parse_ais_message(msg: dict) -> dict | None:
 
 
 def fetch_ais(seconds: int = 90) -> list[dict]:
+    if not os.environ.get("AISSTREAM_API_KEY", "").strip():
+        raise SkipSource("no key; aisstream.io stops its free stream on 2026-12-31 and issues no new keys")
     key = env_key("AISSTREAM_API_KEY")
     try:
         import websockets  # type: ignore
@@ -199,3 +205,67 @@ def parse_marine(sea: dict, wx: dict, lon: float, lat: float) -> list[dict]:
              "wave_dir": c.get("wave_direction"), "wave_s": c.get("wave_period"),
              "wind_kmh": w.get("wind_speed_10m"), "wind_dir": w.get("wind_direction_10m"),
              "vis_m": w.get("visibility")}]
+
+
+# ---------------------------------------------------------------- Global Fishing Watch
+# AIS-off ("gap") events. Written from the v3 Events docs (read 2026-12-20); not yet run
+# live (needs GFW_API_TOKEN). The docs show no gap example, so gap-specific fields are
+# read defensively. Only aggregate-safe fields are kept: rounded position, times,
+# duration and flag. No vessel name, MMSI or GFW id is stored, so no ship is singled out.
+GFW_DAYS = 7
+
+
+def gfw_body(start: str, end: str) -> dict:
+    ring = [[BBOX["w"], BBOX["s"]], [BBOX["e"], BBOX["s"]], [BBOX["e"], BBOX["n"]], [BBOX["w"], BBOX["n"]], [BBOX["w"], BBOX["s"]]]
+    return {"datasets": ["public-global-gaps-events:latest"], "startDate": start, "endDate": end,
+            "geometry": {"type": "Polygon", "coordinates": [ring]}}
+
+
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_gfw_gaps(payload: dict) -> list[dict]:
+    out = []
+    for e in payload.get("entries", []) or []:
+        pos = e.get("position") or {}
+        lat, lon = _num(pos.get("lat")), _num(pos.get("lon"))
+        if lat is None or lon is None or not in_bbox(lon, lat):
+            continue
+        gap = e.get("gap") or {}
+        hours = _num(gap.get("durationHours"))
+        if hours is None and e.get("start") and e.get("end"):
+            from datetime import datetime
+            try:
+                t0 = datetime.fromisoformat(e["start"].replace("Z", "+00:00"))
+                t1 = datetime.fromisoformat(e["end"].replace("Z", "+00:00"))
+                hours = round((t1 - t0).total_seconds() / 3600, 1)
+            except ValueError:
+                hours = None
+        out.append({"lat": round(lat, 1), "lon": round(lon, 1), "start": e.get("start"), "end": e.get("end"),
+                    "hours": hours, "intentional": gap.get("intentionalDisabling"),
+                    "flag": (e.get("vessel") or {}).get("flag"), "kind": "gap"})
+    return out
+
+
+def fetch_gfw() -> list[dict]:
+    from datetime import date, timedelta
+    token = env_key("GFW_API_TOKEN")
+    end = date.today()
+    body = gfw_body((end - timedelta(days=GFW_DAYS)).isoformat(), end.isoformat())
+    out, offset = [], 0
+    for _ in range(10):  # at most 10 pages
+        req = urllib.request.Request(f"{SOURCES['gfw']['url']}?offset={offset}&limit=200",
+                                     data=json.dumps(body).encode(), method="POST",
+                                     headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+                                              "User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            page = json.loads(r.read())
+        out += parse_gfw_gaps(page)
+        offset = page.get("nextOffset")
+        if not offset:
+            break
+    return out

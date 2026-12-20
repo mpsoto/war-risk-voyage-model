@@ -61,6 +61,7 @@ class SourceStatus:
     name: str
     url: str
     license: str
+    home: str | None = None  # human page to link to, when url is an API
     status: str = "pending"  # ok | stale | error | skipped | link | pending
     fetched_at: str | None = None
     last_ok: str | None = None  # last successful fetch; stale items date from here
