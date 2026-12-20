@@ -1,0 +1,23 @@
+{
+ "latitude": 26.521729,
+ "longitude": 56.46413,
+ "generationtime_ms": 0.16641616821289062,
+ "utc_offset_seconds": 0,
+ "timezone": "GMT",
+ "timezone_abbreviation": "GMT",
+ "elevation": 0.0,
+ "current_units": {
+  "time": "iso8601",
+  "interval": "seconds",
+  "wind_speed_10m": "km/h",
+  "wind_direction_10m": "\u00b0",
+  "visibility": "m"
+ },
+ "current": {
+  "time": "2026-12-20T05:15",
+  "interval": 900,
+  "wind_speed_10m": 26.6,
+  "wind_direction_10m": 310,
+  "visibility": 36040.0
+ }
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hormuz war-risk monitor</title>
-<meta name="claude:search" content="An open-source monitor of shipping through the Strait of Hormuz, drawn in the style of a printed nautical chart: buff land, white sea, shallow-water tint, magenta restricted areas and a scaled border, with moving vessel tracks, thermal detections, navigational warnings and a news feed. It is the front page of an educational war-risk insurance cost model that compares transiting a high-risk strait with diverting.">
+<meta name="claude:search" content="An open-source monitor of shipping through the Strait of Hormuz, drawn in the style of a printed nautical chart: buff land, white sea, shallow-water tint, magenta restricted areas and a scaled border, with moving vessel tracks, thermal detections, AIS-off events, navigational warnings, a twice-daily brief and a news feed, plus a premium estimator. It is the front page of an educational war-risk insurance cost model that compares transiting a high-risk strait with diverting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
 --paper:light-dark(#ffffff,#0f1720);--ink:light-dark(#13233a,#d7e1ea);--dim:light-dark(#4d6075,#93a5b6);
 --sea:light-dark(#ffffff,#0f1720);--shoal:light-dark(#cfe6f2,#1b3346);--land:light-dark(#f3dc93,#3a3524);--coast:light-dark(#6b5a2a,#a89a70);
 --risk:light-dark(#b0136f,#ff6fb8);--ship:light-dark(#13233a,#e6eef5);--track:light-dark(#5f86a6,#6f97b8);--heat:light-dark(#d9480f,#ff8a4c);
---rule:light-dark(#d5dde5,#26364a);--band:light-dark(#13233a,#0a1119);--bandink:#f4f7fa}
+--gap:light-dark(#6a3fb5,#c9a7ff);--listed:light-dark(#b5651d,#e0a35a);--rule:light-dark(#d5dde5,#26364a);--band:light-dark(#13233a,#0a1119);--bandink:#f4f7fa}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -59,12 +59,16 @@ h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line
 </header>
 <section id="chart" aria-label="Chart of the Strait of Hormuz">
   <div id="frame"><canvas id="map"></canvas><div id="tip" role="status"></div></div>
-  <div id="cap"><span>Not for navigation. Risk-area outlines are illustrative.</span><span id="sea"></span></div>
+  <div id="cap"><span>Not for navigation. Brown line: JWC listed area. Magenta: hand-drawn analysis zones.</span><span id="sea"></span></div>
 </section>
 
 <style>
 #feeds .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px}
 #feeds h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+.brief{display:block!important;margin-bottom:36px;padding-bottom:28px;border-bottom:1.5px solid var(--ink)}.brief[hidden]{display:none!important}
+.brief h2 small{font:400 14px Barlow,sans-serif;color:var(--dim);margin-left:8px}
+.brief .k{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;margin:0 0 10px}.brief .k b{font-size:20px;color:var(--risk)}
+.brief ol{margin:0;padding-left:20px}.brief li{margin:6px 0}.brief .m{font-size:13px;color:var(--dim)}
 .feed{list-style:none;margin:0;padding:0}
 .feed li{padding:12px 0;border-top:1px solid var(--rule)}
 .feed .t{display:block;font-size:16px}
@@ -75,6 +79,7 @@ h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line
 .key i{display:inline-block;width:14px;height:14px;flex:none}
 </style>
 <section id="feeds" class="band">
+  <div class="wrap brief" id="brief" hidden></div>
   <div class="wrap">
     <div><h2>Warnings and advisories</h2><ul class="feed" id="warn"></ul></div>
     <div><h2>News, last 48 hours</h2><ul class="feed" id="news"></ul></div>
@@ -82,6 +87,7 @@ h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line
   <div class="wrap key">
     <span><i style="background:var(--ship);clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)"></i>Vessel on AIS, pointing along its course</span>
     <span><i style="border:1.5px dashed var(--dim);border-radius:50%"></i>No AIS position for over 4 hours</span>
+    <span><i style="border:1.5px solid var(--gap);transform:rotate(45deg) scale(.8)"></i>AIS switched off for 6h or more, last 7 days (Global Fishing Watch; position rounded, no identity)</span>
     <span><i style="background:var(--heat);border-radius:50%"></i>Thermal detection, last 24h</span>
     <span><i style="border:2px dashed var(--risk)"></i>Risk area or pinned warning</span>
   </div>
@@ -96,6 +102,15 @@ h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line
 .step b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;margin-bottom:4px;color:#fff}
 .step span{color:#c9d4df}
 .step.vs b{color:#ff8fc8}
+#model h3{font-family:"Barlow Semi Condensed",sans-serif;font-size:clamp(24px,3vw,30px);margin:44px 0 6px;color:#fff}
+#model .small{font-size:14px;color:#c9d4df}
+#model a{color:#fff}
+.est{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 16px;margin:16px 0 20px}
+.est label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#c9d4df}
+.est input,.est select{font:16px Barlow,sans-serif;color:#13233a;background:#fff;border:1.5px solid #fff;border-radius:4px;padding:10px;min-height:44px}
+.est input:focus-visible,.est select:focus-visible{outline:3px solid #ff8fc8;outline-offset:2px}
+.est-t{color:#f4f7fa}.est-t th{color:#c9d4df}.est-t td,.est-t th{border-top-color:#f4f7fa33}
+.est-t td b{font-size:17px}.est-t .m{display:block;font-size:13px;color:#c9d4df}.est-t .bad{color:#ff8fc8}
 </style>
 <section id="model" class="band">
   <div class="wrap">
@@ -107,6 +122,19 @@ h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line
       <div class="step"><b>Diversion cost</b><span>Extra days, fuel and charter hire for the long way round.</span></div>
       <div class="step vs"><b>Breakeven</b><span>The premium at which diverting wins. Model in progress.</span></div>
     </div>
+    <h3 id="est-h">War-risk premium estimate</h3>
+    <p class="small">Educational estimate, not a quote. One additional premium (AP) per 7 days inside the Joint War Committee listed area, at the highest quoted rate among the areas the route touches, times hull value. Fuel, hire and expected loss come next.</p>
+    <form id="est" class="est" onsubmit="return false">
+      <label>Voyage date<input type="date" id="e-date"></label>
+      <label>Hull value, USD<input type="number" id="e-hull" min="1000000" step="1000000" value="100000000"></label>
+      <label>Speed, knots<input type="number" id="e-speed" min="5" max="25" step="0.5" value="13"></label>
+      <label>Vessel<select id="e-vessel"><option value="crude">Crude tanker</option><option value="clean">Clean (product) tanker</option><option value="other">Other</option></select></label>
+      <label>Point in quoted range<select id="e-point"><option value="mid">Mid</option><option value="low">Low</option><option value="high">High</option></select></label>
+      <label>Exposure multiplier (your assumption)<input type="number" id="e-link" min="0.5" max="5" step="0.1" value="1"></label>
+      <label>Crew basic wages per day, USD (total)<input type="number" id="e-wage" min="0" step="100" value="0"></label>
+    </form>
+    <div class="scroll"><table class="est-t"><thead><tr><th>Route</th><th>Days (in listed area)</th><th>AP periods</th><th>Rate used</th><th>War premium</th><th>Crew war bonus</th></tr></thead><tbody id="est-rows"></tbody></table></div>
+    <ul class="small" id="est-notes"></ul>
   </div>
 </section>
 
@@ -127,10 +155,11 @@ footer p{max-width:1240px;margin:0 auto 8px}
   </div>
 </section>
 <footer>
-  <p>Educational project. Nothing here is an insurance quote, a navigational aid or advice. Only ships transmitting AIS appear, coverage in the Gulf is incomplete, and a ship without a recent position is not evidence of wrongdoing, so those ships are shown without names.</p>
-  <p>Coastline: Natural Earth (public domain). News: GDELT Project. Warnings: NGA Maritime Safety Information. Thermal: NASA FIRMS. Sea state: Open-Meteo (CC BY 4.0). AIS: aisstream.io. Risk-area outlines are illustrative until replaced with the Joint War Committee listed areas.</p>
+  <p>Educational project. Nothing here is an insurance quote, a navigational aid or advice. Only ships transmitting AIS appear, and coverage in the Gulf is incomplete; a ship without a recent position or an AIS-off event is not evidence of wrongdoing, so those are shown without names.</p>
+  <p>Coastline: Natural Earth (public domain). News: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Warnings: NGA Maritime Safety Information (US MARAD advisories linked in the source table). Thermal: NASA FIRMS. Sea state: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), not for navigation. AIS: aisstream.io (its free stream ends 31 December 2026). AIS-off events: <a href="https://globalfishingwatch.org">Powered by Global Fishing Watch</a> (CC BY-NC 4.0). Also linked, not fetched: UKMTO alerts, GPSJam, airplanes.live. Listed area: Joint War Committee circular <a href="https://lmalloyds.com/specialist-areas/underwriting/listed-areas/">JWLA-035</a> (16 September 2026, LMA); the whole map window lies inside it. The magenta Strait, Gulf and Gulf of Oman outlines are hand-drawn analysis sub-zones, not JWC boundaries.</p>
 </footer>
 
+<script src="model.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -138,13 +167,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const VIEWS={strait:{w:55.0,e:58.0,s:24.9,n:27.3},gulf:{w:47.5,e:60.5,s:22.5,n:30.6}};
 const COS=Math.cos(26.5*Math.PI/180);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let D=null,coast=null,zones=null,view="strait",W=0,H=0,dpr=1,base=null,proj=null,t0=performance.now(),hover=null;
+let D=null,coast=null,zones=null,listed=[],view="strait",W=0,H=0,dpr=1,base=null,proj=null,t0=performance.now(),hover=null;
 const C={};
 const cv=$("map"),cx=cv.getContext("2d"),probe=document.createElement("span");
 probe.style.display="none";document.body.appendChild(probe);
 
 // canvas needs resolved colours; read them from the CSS variables so both themes follow the page
-function colors(){for(const k of["paper","ink","dim","sea","shoal","land","coast","risk","ship","track","heat"]){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
+function colors(){for(const k of["paper","ink","dim","sea","shoal","land","coast","risk","ship","track","heat","gap","listed"]){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
 const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,`rgba($1,${a})`);
 
 async function getJSON(p,inline){if(inline)return inline;const r=await fetch(p,{cache:"no-store"});if(!r.ok)throw new Error(p+" "+r.status);return r.json()}
@@ -175,6 +204,7 @@ function drawBase(){
   for(const z of zones){b.beginPath();ringPath(b,z.ring);if(z.id==="hormuz"){b.fillStyle=alpha(C.risk,.08);b.fill()}}
   b.fillStyle=C.land;b.beginPath();for(const r of coast.rings)ringPath(b,r);b.fill("evenodd");
   b.strokeStyle=C.coast;b.lineWidth=1;b.stroke();
+  for(const a of listed){b.beginPath();ringPath(b,a.ring);b.strokeStyle=C.listed;b.lineWidth=2.5;b.stroke()}
   b.setLineDash([9,4,2,4]);b.lineWidth=1.6;
   for(const z of zones){b.beginPath();ringPath(b,z.ring);b.strokeStyle=alpha(C.risk,z.id==="hormuz"?.95:.5);b.stroke()}
   b.setLineDash([]);
@@ -224,6 +254,9 @@ function frame(now){
     const p=reduce?.5:(Math.sin(t*2+h.lon*7)+1)/2,r=2+Math.min(6,Math.sqrt(h.frp||1))*.6;
     cx.fillStyle=alpha(C.heat,.12+.14*p);cx.beginPath();cx.arc(x,y,r*2.4,0,7);cx.fill();
     cx.fillStyle=C.heat;cx.beginPath();cx.arc(x,y,r*.6,0,7);cx.fill()}
+  // AIS-off (gap) events: hollow diamond at the rounded position, no vessel identity
+  for(const g of(D.gaps||[])){const[x,y]=proj.f(g.lon,g.lat);if(x<0||x>W||y<0||y>H)continue;
+    cx.strokeStyle=C.gap;cx.lineWidth=1.4;cx.beginPath();cx.moveTo(x,y-6);cx.lineTo(x+6,y);cx.lineTo(x,y+6);cx.lineTo(x-6,y);cx.closePath();cx.stroke()}
   for(const w of D.warnings)for(const p of(w.points||[]).slice(0,1)){const[x,y]=proj.f(...p);
     for(let k=0;k<3;k++){const ph=reduce?k/3:((t/2.4+k/3)%1);cx.strokeStyle=alpha(C.risk,1-ph);cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,6+ph*30,0,7);cx.stroke()}
     cx.fillStyle=C.risk;cx.beginPath();cx.moveTo(x,y-6);cx.lineTo(x+5,y+4);cx.lineTo(x-5,y+4);cx.closePath();cx.fill()}
@@ -259,19 +292,56 @@ function render(){
   const gen=new Date(D.generated_at),hm=isNaN(gen)?"":gen.toISOString().slice(11,16)+" UTC";
   $("stat").innerHTML=`<b>${D.vessels.length}</b> vessels on AIS, <b>${inZone}</b> in the strait, <b>${silent}</b> without a recent position · <b>${D.warnings.length}</b> warnings · updated ${esc(hm)}`;
   if(D.sample)$("samp").style.display="block";
-  const m=D.marine;if(m)$("sea").textContent=`Mid-strait: waves ${m.wave_m??"?"} m, wind ${m.wind_kmh??"?"} km/h`;
+  const m=D.marine;if(m)$("sea").innerHTML=`Mid-strait: waves ${esc(m.wave_m??"?")} m, wind ${esc(m.wind_kmh??"?")} km/h · <a href="https://open-meteo.com/">Open-Meteo</a>`;
   const item=(x,w)=>`<li><span class="t">${x.url?`<a href="${esc(x.url)}" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</span><span class="m">${w?`<span class="w">${esc(x.id||x.kind)}</span> · `:""}${esc(x.source||"")}${x.ts?" · "+esc(ago(x.ts)):""}</span></li>`;
   $("warn").innerHTML=D.warnings.length?D.warnings.map(x=>item(x,1)).join(""):'<li class="m">No active warnings for the area in this snapshot.</li>';
   $("news").innerHTML=D.news.length?D.news.slice(0,12).map(x=>item(x,0)).join(""):'<li class="m">No matching news in this snapshot.</li>';
-  const cls={ok:"ok",error:"bad",skipped:"skip",sample:"skip",pending:"skip"};
-  $("srcrows").innerHTML=D.sources.map(s=>`<tr><td><a href="${esc(s.url.startsWith("wss")?"https://aisstream.io":s.url)}" rel="noopener">${esc(s.name)}</a></td><td class="${cls[s.status]||""}">${esc(s.status)}${s.status!=="ok"&&s.note?" · "+esc(s.note):""}</td><td>${esc(s.count)}</td><td>${esc((s.fetched_at||"").replace("T"," ").slice(0,16))}</td><td class="small">${esc(s.license)}</td></tr>`).join("");
+  const cls={ok:"ok",stale:"skip",error:"bad",skipped:"skip",link:"skip",sample:"skip",pending:"skip"};
+  $("srcrows").innerHTML=D.sources.map(s=>`<tr><td><a href="${esc(s.home||(s.url.startsWith("wss")?"https://aisstream.io":s.url))}" rel="noopener">${esc(s.name)}</a></td><td class="${cls[s.status]||""}">${esc(s.status)}${s.status!=="ok"&&s.note?" · "+esc(s.note):""}</td><td>${esc(s.count)}</td><td>${esc((s.fetched_at||"").replace("T"," ").slice(0,16))}</td><td class="small">${esc(s.license)}</td></tr>`).join("");
+}
+
+function renderBrief(b){
+  if(!b||!b.counts)return;const c=b.counts,el=$("brief");
+  const when=new Date(b.generated_at);const d=isNaN(when)?"":when.toISOString().slice(0,16).replace("T"," ")+" UTC";
+  el.innerHTML=`<h2>${b.edition==="morning"?"Morning":"Evening"} brief<small>last ${esc(b.window.hours)} h to ${esc(d)}${b.sample?" · sample data":""}</small></h2>
+  <p class="k"><span><b>${esc(c.new_news)}</b> new articles</span><span><b>${esc(c.new_warnings)}</b> new warnings</span><span><b>${esc(c.max_vessels)}</b> vessels on AIS (peak)</span><span><b>${esc(c.max_thermal)}</b> thermal</span><span><b>${esc(c.max_gaps)}</b> AIS-off events</span></p>
+  ${b.clusters.length?`<ol>${b.clusters.map(k=>`<li><a href="${esc(k.links[0].url)}" rel="noopener">${esc(k.headline)}</a> <span class="m">${esc(k.links[0].source||"")}${k.size>1?` · ${k.size} reports: `+k.links.slice(1).map(l=>`<a href="${esc(l.url)}" rel="noopener">${esc(l.source||"link")}</a>`).join(", "):""}</span></li>`).join("")}</ol>`:'<p class="m">No new matching news in this window.</p>'}
+  <p class="m">${esc(b.method)}${b.sources_down.length?" Sources down or stale: "+esc(b.sources_down.join(", "))+".":""}</p>`;
+  el.hidden=false}
+
+const usd=x=>"$"+Math.round(x).toLocaleString("en-US");
+let EST=null;
+function runEst(){
+  if(!EST||!window.WarRiskModel)return;const v=id=>$(id).value;
+  const inp={date:v("e-date"),hullUsd:+v("e-hull")||0,speedKn:Math.max(1,+v("e-speed")||13),vessel:v("e-vessel"),point:v("e-point"),linkFactor:+v("e-link")||1,crewWagesPerDay:+v("e-wage")||0};
+  const res=EST.routes.routes.map(r=>WarRiskModel.estimate(r,inp,EST.rates,EST.ring));
+  $("est-rows").innerHTML=res.map(e=>`<tr><td>${esc(e.name)}<span class="m">${esc(Math.round(e.totalNm).toLocaleString("en-US"))} nm</span></td><td>${e.days.toFixed(1)} <span class="m">${e.daysListed.toFixed(1)} in listed area</span></td><td>${e.periods}</td>
+  <td>${e.obs?`${e.ratePct.toFixed(2)}%<span class="m">${esc(EST.rates.areas[e.rateArea].label)}: <a href="${esc(e.obs.url)}" rel="noopener">${esc(e.obs.id)}</a>, ${esc(e.obs.published)}${e.obsAgeDays>60?` · <span class="bad">${e.obsAgeDays} days old</span>`:""}${e.obs.quote_status==="summary"?" · unverified quote":""}</span>`:'<span class="m">no quote on or before this date</span>'}</td>
+  <td><b>${usd(e.apUsd)}</b></td><td>${usd(e.crewBonusUsd)}${e.ibfDays>0?`<span class="m">${Math.max(5,Math.ceil(e.ibfDays))} days in IBF warlike area</span>`:""}</td></tr>`).join("");
+}
+async function bootEst(I){
+  try{const [routes,rates,z]=await Promise.all([getJSON("static/routes.json",I.routes),getJSON("static/rates.json",I.rates),getJSON("static/zones.json",I.zones)]);
+    EST={routes,rates,ring:(z.listed_areas[0]||{}).ring};
+    $("e-date").value=new Date().toISOString().slice(0,10);
+    $("est-notes").innerHTML=[
+      "Rates: most recent dated observation for each area on or before the voyage date, from the project's cited pricing notes. Quotes are for any vessel; the clean-tanker factor ×"+rates.type_factor.clean_over_crude+" is the June 2026 clean/crude split from BRS (H02/H03), assumed to carry over.",
+      "Exposure multiplier: brokers say ships linked to certain countries pay more but publish no figure, so it is yours to set (1 = none).",
+      "Routes are rough hand-drawn lanes; distances are great-circle sums between waypoints, so real ones run longer. Each assumes the cargo is available at that load port.",
+      "Crew bonus: IBF warlike area (Persian Gulf, Hormuz): one extra day of basic wage per day inside, at least five days. Gulf of Oman extended-risk waters pay it only if attacked, so the Fujairah route shows none.",
+      "Speed and hull value are example inputs (the $100m hull is Bloomberg's illustration, 18 Dec 2026)."
+    ].map(t=>`<li>${t}</li>`).join("");
+    for(const id of["e-date","e-hull","e-speed","e-vessel","e-point","e-link","e-wage"])$(id).addEventListener("input",runEst);
+    runEst();
+  }catch(e){$("est-rows").innerHTML=`<tr><td colspan="6">Couldn't load the estimator data: ${esc(e.message)}</td></tr>`}
 }
 
 async function boot(){
   const I=window.__INLINE__||{};
-  try{[coast,zones,D]=await Promise.all([getJSON("static/coast.json",I.coast),getJSON("static/zones.json",I.zones).then(z=>z.zones),getJSON("data/snapshot.json",I.snapshot)])}
+  try{[coast,zones,D]=await Promise.all([getJSON("static/coast.json",I.coast),getJSON("static/zones.json",I.zones).then(z=>{listed=z.listed_areas||[];return z.zones}),getJSON("data/snapshot.json",I.snapshot)])}
   catch(e){$("stat").textContent="Couldn't load the snapshot: "+e.message;return}
   resize();render();requestAnimationFrame(frame);
+  getJSON("data/brief.json",I.brief).then(renderBrief).catch(()=>{});
+  bootEst(I);
   const ro=new ResizeObserver(resize);ro.observe(cv);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change",resize);
   const mo=new MutationObserver(resize);mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
