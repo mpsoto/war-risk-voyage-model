@@ -4,6 +4,8 @@ web = pathlib.Path(__file__).parent
 html = (web / "index.html").read_text()
 data = {k: json.loads((web / p).read_text()) for k, p in
         [("coast", "static/coast.json"), ("zones", "static/zones.json"), ("snapshot", "data/snapshot.json")]}
+if (web / "data/brief.json").exists():
+    data["brief"] = json.loads((web / "data/brief.json").read_text())
 blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
 html = html.replace("<script>\n{", f"<script>window.__INLINE__={blob};</script>\n<script>\n{{", 1)
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else web / "preview.html")

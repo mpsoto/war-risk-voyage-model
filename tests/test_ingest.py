@@ -186,3 +186,10 @@ def test_gfw_body_is_bbox_polygon():
 
 def test_sample_has_gaps():
     assert all(g["kind"] == "gap" for g in build_sample()["gaps"])
+
+
+def test_gdelt_relevance_filter_on_real_titles():
+    out = S.parse_gdelt(json.loads((FIX / "gdelt_artlist.json").read_text()))
+    kept = [o["source"] for o in out if S.is_relevant(o["title"])]
+    assert "gdnonline.com" in kept and "tribune.com.pk" in kept
+    assert not S.is_relevant("Analysis : Stuck at the top : Indonesia inflexible airfares - Academia")

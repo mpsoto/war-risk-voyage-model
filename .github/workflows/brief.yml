@@ -1,0 +1,26 @@
+name: Brief
+on:
+  schedule:
+    - cron: "41 3,15 * * *"   # 07:41 and 19:41 Gulf time (UTC+4), after the 03:17/15:17 UTC ingest runs
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: osint-ingest
+  cancel-in-progress: false
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m ingest.brief
+      - name: Commit brief
+        run: |
+          git config user.name "Miguel Soto"
+          git config user.email "99239279+mpsoto@users.noreply.github.com"
+          git add web/data/brief.json
+          git diff --cached --quiet || (git commit -m "data: brief" && git pull --rebase && git push)
