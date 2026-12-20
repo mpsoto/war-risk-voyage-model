@@ -18,15 +18,22 @@ def get(name, url, hdr=None, tries=1, wait=0):
         (OUT / f"{name}.{i}.bin").write_bytes(body[:2_000_000])
         (OUT / f"{name}.{i}.hdr.json").write_text(json.dumps({"url": url, "code": code, "headers": h}, indent=1))
         if code == 200: return
-import os
-if os.environ.get("ROUND") == "2":
-    get("om_marine", "https://marine-api.open-meteo.com/v1/marine?latitude=26.55&longitude=56.45&current=wave_height,wave_direction,wave_period")
-    get("om_wx", "https://api.open-meteo.com/v1/forecast?latitude=26.55&longitude=56.45&current=wind_speed_10m,wind_direction_10m,visibility")
-    get("nga", "https://msi.nga.mil/api/publications/broadcast-warn?output=json&status=A", {"Accept": "application/json"})
-    get("ukmto_page", "https://www.ukmto.org/_next/static/chunks/pages/%5B%5B...path%5D%5D-7ab1a0549dad6146.js")
-    get("ukmto_46", "https://www.ukmto.org/_next/static/chunks/46-171999d33f83924b.js")
-    get("ukmto_670", "https://www.ukmto.org/_next/static/chunks/670-ae9317776179a5ca.js")
-    get("ukmto_app", "https://www.ukmto.org/_next/static/chunks/pages/_app-4fab683a7dd5c70e.js")
+import os, re as _re
+if os.environ.get("ROUND") == "3":
+    for n, u in [("om_marine", "https://marine-api.open-meteo.com/v1/marine?latitude=26.55&longitude=56.45&current=wave_height,wave_direction,wave_period"),
+                 ("om_wx", "https://api.open-meteo.com/v1/forecast?latitude=26.55&longitude=56.45&current=wind_speed_10m,wind_direction_10m,visibility")]:
+        get(n, u)
+        print("FULL", n, (OUT / f"{n}.0.bin").read_text())
+    for n in ["ukmto_46", "ukmto_670"]:
+        pass
+    js = ""
+    for u in ["https://www.ukmto.org/_next/static/chunks/46-171999d33f83924b.js", "https://www.ukmto.org/_next/static/chunks/670-ae9317776179a5ca.js"]:
+        js += urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=40).read().decode("utf-8", "replace")
+    for m in sorted(set(_re.findall(r'["`\'](https?://[^"`\'\s]{4,120}|/api/[^"`\'\s]{1,120})["`\']', js))):
+        print("URL", m)
+    for m in sorted(set(_re.findall(r'.{60}(?:incident|alert)s?(?:Api|Url|Endpoint|/api).{80}', js, _re.I)))[:30]:
+        print("CTX", m)
+    import shutil; shutil.rmtree(OUT)
     raise SystemExit
 q = '("Strait of Hormuz" OR "Gulf of Oman" OR "Persian Gulf") (tanker OR vessel OR shipping OR seized OR attack OR drone OR mine OR "war risk") sourcelang:english'
 import urllib.parse as up
