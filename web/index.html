@@ -4,15 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hormuz war-risk monitor</title>
-<meta name="claude:search" content="A live open-source monitor of shipping through the Strait of Hormuz, drawn as a dark nautical chart with moving vessel tracks, thermal detections, navigational warnings and a news feed. It is the front page of an educational war-risk insurance cost model that compares transiting a high-risk strait with diverting. Similar to a maritime situational-awareness dashboard or OSINT ship tracker.">
+<meta name="claude:search" content="An open-source monitor of shipping through the Strait of Hormuz, drawn in the style of a printed nautical chart: buff land, white sea, shallow-water tint, magenta restricted areas and a scaled border, with moving vessel tracks, thermal detections, navigational warnings and a news feed. It is the front page of an educational war-risk insurance cost model that compares transiting a high-risk strait with diverting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--sea:#0a2530;--sea2:#0d303d;--land:#1c2a2c;--coast:#4d6b6a;--ink:#e8f1ef;--dim:#93aaa8;--risk:#ff5a4e;--ship:#bff0e6;--heat:#ffb38a;--line:#1f4350}
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#0f1720);--ink:light-dark(#13233a,#d7e1ea);--dim:light-dark(#4d6075,#93a5b6);
+--sea:light-dark(#ffffff,#0f1720);--shoal:light-dark(#cfe6f2,#1b3346);--land:light-dark(#f3dc93,#3a3524);--coast:light-dark(#6b5a2a,#a89a70);
+--risk:light-dark(#b0136f,#ff6fb8);--ship:light-dark(#13233a,#e6eef5);--track:light-dark(#5f86a6,#6f97b8);--heat:light-dark(#d9480f,#ff8a4c);
+--rule:light-dark(#d5dde5,#26364a);--band:light-dark(#13233a,#0a1119);--bandink:#f4f7fa}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--ship)}
-h1,h2{font-weight:800;line-height:1.05;margin:0}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ink);text-decoration-color:var(--risk);text-underline-offset:3px}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .small{font-size:13px;color:var(--dim)}
@@ -22,104 +27,108 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
 <body>
 
 <style>
-#hero{position:relative;height:min(78vh,760px);min-height:440px;background:var(--sea);overflow:hidden}
+#top{padding:clamp(20px,3vw,36px) max(4vw,16px) 18px}
+#top .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+#top h1{font-size:clamp(34px,5vw,52px)}
+#stat{margin:8px 0 0;font-size:17px}
+#stat b{font-weight:600;color:var(--risk)}
+#samp{display:none;margin:6px 0 0;font-size:13px;color:var(--dim)}
+#views{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+#views button{font:600 15px Barlow,sans-serif;color:var(--ink);background:var(--paper);border:0;padding:0 18px;height:44px;cursor:pointer}
+#views button+button{border-left:1.5px solid var(--ink)}
+#views button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#views button:focus-visible{outline:3px solid var(--risk);outline-offset:2px}
+#chart{padding:0 max(4vw,16px)}
+#frame{position:relative;max-width:1240px;margin:0 auto;height:min(70vh,700px);min-height:420px;border:1.5px solid var(--ink)}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
-#head{position:absolute;left:max(4vw,16px);top:20px;right:16px;pointer-events:none;max-width:620px}
-#hero::before{content:"";position:absolute;inset:0 0 auto 0;height:220px;background:linear-gradient(#08202af2,#08202a00);z-index:1;pointer-events:none}
-#head,#views,#sea,#tip{z-index:2}
-#head h1{font-size:clamp(32px,5vw,52px)}
-#stat{margin:10px 0 0;font-size:17px;color:var(--ink)}
-#stat b{color:var(--ship);font-weight:600}
-#samp{display:none;margin-top:8px;font-size:13px;color:var(--heat)}
-#views{position:absolute;left:max(4vw,16px);bottom:18px;display:flex;gap:8px;flex-wrap:wrap}
-#views button{font:600 15px Archivo,sans-serif;color:var(--ink);background:#0a2530cc;border:1px solid var(--line);border-radius:22px;padding:0 16px;height:44px;cursor:pointer}
-#views button[aria-pressed=true]{background:var(--ink);color:var(--sea);border-color:var(--ink)}
-#views button:focus-visible{outline:2px solid var(--ship);outline-offset:2px}
-#tip{position:absolute;pointer-events:none;background:#06171ee6;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;display:none;max-width:240px}
-#sea{position:absolute;right:max(4vw,16px);bottom:18px;font-size:13px;color:var(--dim);text-align:right}
-@media(max-width:600px){#sea{bottom:72px;left:max(4vw,16px);text-align:left}}
+#tip{position:absolute;pointer-events:none;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:8px 10px;font-size:13px;display:none;max-width:240px;z-index:2}
+#cap{max-width:1240px;margin:8px auto 0;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;font-size:13px;color:var(--dim)}
 </style>
-<section id="hero" aria-label="Live map of the Strait of Hormuz">
-  <canvas id="map"></canvas>
-  <div id="head">
-    <h1>Strait of Hormuz, right now</h1>
-    <p id="stat">Loading the latest open-source snapshot…</p>
-    <p id="samp">Sample data: the live feed starts once the scheduled ingest runs.</p>
+<header id="top">
+  <div class="wrap">
+    <div>
+      <h1>Strait of Hormuz, right now</h1>
+      <p id="stat">Loading the latest open-source snapshot…</p>
+      <p id="samp">Sample data: the live feed replaces it once the scheduled ingest succeeds.</p>
+    </div>
+    <div id="views" role="group" aria-label="Chart view">
+      <button id="vStrait" aria-pressed="true">Strait</button>
+      <button id="vGulf" aria-pressed="false">Whole Gulf</button>
+    </div>
   </div>
-  <div id="views" role="group" aria-label="Map view">
-    <button id="vStrait" aria-pressed="true">Strait</button>
-    <button id="vGulf" aria-pressed="false">Whole Gulf</button>
-  </div>
-  <div id="sea"></div>
-  <div id="tip" role="status"></div>
+</header>
+<section id="chart" aria-label="Chart of the Strait of Hormuz">
+  <div id="frame"><canvas id="map"></canvas><div id="tip" role="status"></div></div>
+  <div id="cap"><span>Not for navigation. Risk-area outlines are illustrative.</span><span id="sea"></span></div>
 </section>
 
 <style>
-#feeds{background:var(--sea2)}
-#feeds .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px}
-#feeds h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+#feeds .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px}
+#feeds h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
 .feed{list-style:none;margin:0;padding:0}
-.feed li{padding:12px 0;border-top:1px solid var(--line)}
+.feed li{padding:12px 0;border-top:1px solid var(--rule)}
 .feed .t{display:block;font-size:16px}
 .feed .m{font-size:13px;color:var(--dim)}
 .feed .w{color:var(--risk);font-weight:600}
-.legend{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:28px;font-size:15px;color:var(--dim)}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--c)}
+.key{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:28px;font-size:15px;color:var(--dim)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:14px;height:14px;flex:none}
 </style>
 <section id="feeds" class="band">
   <div class="wrap">
     <div><h2>Warnings and advisories</h2><ul class="feed" id="warn"></ul></div>
-    <div><h2>News in the last 48 hours</h2><ul class="feed" id="news"></ul></div>
+    <div><h2>News, last 48 hours</h2><ul class="feed" id="news"></ul></div>
   </div>
-  <div class="wrap legend">
-    <span style="--c:var(--ship)">Vessel transmitting AIS, with its recent track</span>
-    <span style="--c:#6f8584">Vessel silent for over 4 hours</span>
-    <span style="--c:var(--heat)">Thermal detection, last 24h (mostly flares and fires)</span>
-    <span style="--c:var(--risk)">Risk area or pinned warning</span>
+  <div class="wrap key">
+    <span><i style="background:var(--ship);clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)"></i>Vessel on AIS, pointing along its course</span>
+    <span><i style="border:1.5px dashed var(--dim);border-radius:50%"></i>No AIS position for over 4 hours</span>
+    <span><i style="background:var(--heat);border-radius:50%"></i>Thermal detection, last 24h</span>
+    <span><i style="border:2px dashed var(--risk)"></i>Risk area or pinned warning</span>
   </div>
 </section>
 
 <style>
-#model h2{font-size:clamp(28px,4vw,44px);max-width:22ch}
-#model p{max-width:66ch}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:28px}
-.step{background:var(--sea2);border-radius:12px;padding:20px}
-.step b{display:block;font-size:20px;margin-bottom:6px}
-.step.vs{background:var(--ink);color:var(--sea)}
+#model{background:var(--band);color:var(--bandink)}
+#model h2{font-size:clamp(30px,4vw,46px);max-width:20ch}
+#model p{max-width:64ch;color:#c9d4df}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:28px;border-top:1.5px solid #f4f7fa55}
+.step{padding:18px 18px 4px 0}
+.step b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;margin-bottom:4px;color:#fff}
+.step span{color:#c9d4df}
+.step.vs b{color:#ff8fc8}
 </style>
 <section id="model" class="band">
   <div class="wrap">
     <h2>Is crossing worth the premium, or is it cheaper to go around?</h2>
-    <p>The map above feeds a war-risk insurance cost model. For a chosen ship and voyage it estimates what underwriters would add for the transit, the loss that still sits with the owner, and the cost of diverting instead. Every rate on this site traces to a dated, cited source or a labelled assumption.</p>
+    <p>The chart above feeds a war-risk insurance cost model. For a chosen ship and voyage it estimates what underwriters would add for the transit, the loss that still sits with the owner, and the cost of diverting instead. Every rate on this site traces to a dated, cited source or a labelled assumption.</p>
     <div class="steps">
-      <div class="step"><b>War-risk premium</b>Additional premium on hull value per transit, plus P&amp;I, cargo, crew and kidnap-and-ransom cover.</div>
-      <div class="step"><b>Expected loss</b>Monte Carlo of incidents per day in each zone, from the incident and traffic data on this page.</div>
-      <div class="step"><b>Diversion cost</b>Extra days, fuel and charter hire for the long way round.</div>
-      <div class="step vs"><b>Breakeven</b>The premium level at which diverting wins. Model in progress.</div>
+      <div class="step"><b>War-risk premium</b><span>Additional premium on hull value per transit, plus P&amp;I, cargo, crew and kidnap-and-ransom cover.</span></div>
+      <div class="step"><b>Expected loss</b><span>Simulated incidents per day in each zone, from the incident and traffic data on this page.</span></div>
+      <div class="step"><b>Diversion cost</b><span>Extra days, fuel and charter hire for the long way round.</span></div>
+      <div class="step vs"><b>Breakeven</b><span>The premium at which diverting wins. Model in progress.</span></div>
     </div>
   </div>
 </section>
 
 <style>
-#src{background:var(--sea2)}
-#src h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+#src h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--rule);vertical-align:top}
 th{color:var(--dim);font-weight:600}
-.ok{color:var(--ship)}.bad{color:var(--risk)}.skip{color:var(--dim)}
-footer{padding:28px max(4vw,16px) 40px;font-size:13px;color:var(--dim)}
-footer p{max-width:900px;margin:0 auto 8px}
+.ok{color:light-dark(#1d6b3a,#6fd39a)}.bad{color:var(--risk)}.skip{color:var(--dim)}
+footer{padding:24px max(4vw,16px) 40px;font-size:13px;color:var(--dim);border-top:1px solid var(--rule)}
+footer p{max-width:1240px;margin:0 auto 8px}
 </style>
 <section id="src" class="band">
   <div class="wrap">
-    <h2>Open sources behind the map</h2>
+    <h2>Open sources behind the chart</h2>
     <div class="scroll"><table><thead><tr><th>Source</th><th>Status</th><th>Items</th><th>Checked (UTC)</th><th>Terms</th></tr></thead><tbody id="srcrows"></tbody></table></div>
   </div>
 </section>
 <footer>
-  <p>Educational project. Nothing here is an insurance quote, a navigational aid or advice. Only ships transmitting AIS appear, and coverage in the Gulf is incomplete; a silent ship is not evidence of wrongdoing.</p>
-  <p>Coastline: Natural Earth (public domain). News: GDELT Project. Warnings: NGA Maritime Safety Information and US MARAD. Thermal: NASA FIRMS. Sea state: Open-Meteo (CC BY 4.0). AIS: aisstream.io. Risk-area outlines are illustrative until replaced with the Joint War Committee listed areas.</p>
+  <p>Educational project. Nothing here is an insurance quote, a navigational aid or advice. Only ships transmitting AIS appear, coverage in the Gulf is incomplete, and a ship without a recent position is not evidence of wrongdoing, so those ships are shown without names.</p>
+  <p>Coastline: Natural Earth (public domain). News: GDELT Project. Warnings: NGA Maritime Safety Information. Thermal: NASA FIRMS. Sea state: Open-Meteo (CC BY 4.0). AIS: aisstream.io. Risk-area outlines are illustrative until replaced with the Joint War Committee listed areas.</p>
 </footer>
 
 <script>
@@ -130,60 +139,80 @@ const VIEWS={strait:{w:55.0,e:58.0,s:24.9,n:27.3},gulf:{w:47.5,e:60.5,s:22.5,n:3
 const COS=Math.cos(26.5*Math.PI/180);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let D=null,coast=null,zones=null,view="strait",W=0,H=0,dpr=1,base=null,proj=null,t0=performance.now(),hover=null;
-const cv=$("map"),cx=cv.getContext("2d");
+const C={};
+const cv=$("map"),cx=cv.getContext("2d"),probe=document.createElement("span");
+probe.style.display="none";document.body.appendChild(probe);
+
+// canvas needs resolved colours; read them from the CSS variables so both themes follow the page
+function colors(){for(const k of["paper","ink","dim","sea","shoal","land","coast","risk","ship","track","heat"]){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
+const alpha=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,`rgba($1,${a})`);
 
 async function getJSON(p,inline){if(inline)return inline;const r=await fetch(p,{cache:"no-store"});if(!r.ok)throw new Error(p+" "+r.status);return r.json()}
-
 function ageH(ts){if(!ts)return 1e9;const t=Date.parse(String(ts).slice(0,19).replace(" ","T")+"Z");return isNaN(t)?1e9:(Date.now()-t)/36e5}
 function ago(ts){const h=ageH(ts);if(h>1e8)return"";if(h<1)return Math.max(1,Math.round(h*60))+" min ago";if(h<48)return Math.round(h)+" h ago";return Math.round(h/24)+" days ago"}
+const silentOf=v=>v.dark||ageH(v.ts)>4;
 
 function makeProj(){
-  const v=VIEWS[view];const pad=24;
-  // on narrow screens favour the strait itself
-  const sx=(W-2*pad)/((v.e-v.w)*COS),sy=(H-2*pad)/(v.n-v.s);const k=Math.min(sx,sy);
-  const cxl=(v.w+v.e)/2,cyl=(v.s+v.n)/2+(W<700?0.25:0);
-  return{k,f:(lon,lat)=>[W/2+(lon-cxl)*COS*k,H/2-(lat-cyl)*k]};
+  const v=VIEWS[view],pad=28;
+  const B=coast.bbox;
+  // fit the view, but never show beyond the coastline data's bounding box
+  const k=Math.max(Math.min((W-2*pad)/((v.e-v.w)*COS),(H-2*pad)/(v.n-v.s)),W/((B.e-B.w)*COS),H/(B.n-B.s));
+  const hw=W/2/(COS*k),hh=H/2/k,clamp=(c,lo,hi)=>Math.min(Math.max(c,lo),hi);
+  const cl=clamp((v.w+v.e)/2,B.w+hw,B.e-hw),ct=clamp((v.s+v.n)/2,B.s+hh,B.n-hh);
+  return{k,f:(lon,lat)=>[W/2+(lon-cl)*COS*k,H/2-(lat-ct)*k],inv:(x,y)=>[cl+(x-W/2)/(COS*k),ct-(y-H/2)/k]};
 }
+function ringPath(b,r){r.forEach(([lon,lat],i)=>{const[x,y]=proj.f(lon,lat);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath()}
 
 function drawBase(){
+  colors();
   base=document.createElement("canvas");base.width=W*dpr;base.height=H*dpr;
   const b=base.getContext("2d");b.scale(dpr,dpr);
-  const g=b.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b2c38");g.addColorStop(1,"#08202a");
-  b.fillStyle=g;b.fillRect(0,0,W,H);
-  // graticule
-  b.strokeStyle="#ffffff0d";b.lineWidth=1;b.font="12px Archivo,sans-serif";b.fillStyle="#ffffff40";
-  for(let lon=46;lon<=63;lon++){const[x]=proj.f(lon,0);b.beginPath();b.moveTo(x,0);b.lineTo(x,H);b.stroke()}
-  for(let lat=20;lat<=32;lat++){const[,y]=proj.f(50,lat);b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke()}
-  // zones
-  b.setLineDash([6,5]);b.lineWidth=1.5;
-  for(const z of zones){b.beginPath();z.ring.forEach(([lon,lat],i)=>{const[x,y]=proj.f(lon,lat);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath();
-    b.fillStyle=z.id==="hormuz"?"#ff5a4e14":"#ff5a4e08";b.fill();b.strokeStyle=z.id==="hormuz"?"#ff5a4ecc":"#ff5a4e55";b.stroke()}
+  b.fillStyle=C.sea;b.fillRect(0,0,W,H);
+  // shallow-water tint: a wide pale stroke under the land, as on printed charts
+  b.beginPath();for(const r of coast.rings)ringPath(b,r);
+  b.lineJoin="round";b.strokeStyle=C.shoal;b.lineWidth=Math.max(8,proj.k*.09);b.stroke();
+  // risk areas (magenta, as restricted areas are charted), under the land
+  for(const z of zones){b.beginPath();ringPath(b,z.ring);if(z.id==="hormuz"){b.fillStyle=alpha(C.risk,.08);b.fill()}}
+  b.fillStyle=C.land;b.beginPath();for(const r of coast.rings)ringPath(b,r);b.fill("evenodd");
+  b.strokeStyle=C.coast;b.lineWidth=1;b.stroke();
+  b.setLineDash([9,4,2,4]);b.lineWidth=1.6;
+  for(const z of zones){b.beginPath();ringPath(b,z.ring);b.strokeStyle=alpha(C.risk,z.id==="hormuz"?.95:.5);b.stroke()}
   b.setLineDash([]);
-  // land with a soft shadow edge
-  b.save();b.shadowColor="#00000080";b.shadowBlur=14;b.shadowOffsetY=4;
-  b.fillStyle="#1c2a2c";b.beginPath();
-  for(const r of coast.rings){r.forEach(([lon,lat],i)=>{const[x,y]=proj.f(lon,lat);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath()}
-  b.fill("evenodd");b.restore();
-  b.strokeStyle="#4d6b6a";b.lineWidth=1;b.stroke();
-  // zone labels
-  b.font="600 13px Archivo,sans-serif";b.fillStyle="#ff8a80";
-  const L={hormuz:[56.95,26.98],gulf_of_oman:[58.3,24.4],persian_gulf:[52.6,26.35]};
-  for(const z of zones){const p=L[z.id];if(!p)continue;const[x,y]=proj.f(...p);if(x>20&&x<W-20&&y>20&&y<H-20)b.fillText(z.name,x,y)}
-  // place names
-  b.font="13px Archivo,sans-serif";b.fillStyle="#93aaa8";
-  for(const[n,lon,lat]of[["Iran",55.4,27.9],["Oman",56.9,24.1],["UAE",54.4,24.0],["Musandam",56.05,26.05],["Bandar Abbas",56.3,27.3],["Qatar",51.1,25.2],["Saudi Arabia",49.0,25.6]]){
-    const[x,y]=proj.f(lon,lat);if(x>10&&x<W-60&&y>60&&y<H-60)b.fillText(n,x,y)}
+  // graticule, thin
+  b.strokeStyle=alpha(C.ink,.12);b.lineWidth=.7;
+  const step=view==="gulf"?2:1;
+  for(let lon=46;lon<=63;lon+=step){const[x]=proj.f(lon,0);b.beginPath();b.moveTo(x,0);b.lineTo(x,H);b.stroke()}
+  for(let lat=20;lat<=32;lat+=step){const[,y]=proj.f(50,lat);b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke()}
+  // neatline border with alternating 10-minute (strait) or 1-degree (gulf) bars
+  const bw=7,unit=view==="gulf"?1:1/6;
+  b.fillStyle=C.paper;b.fillRect(0,0,W,bw);b.fillRect(0,H-bw,W,bw);b.fillRect(0,0,bw,H);b.fillRect(W-bw,0,bw,H);
+  b.fillStyle=C.ink;
+  const[l0]=proj.inv(0,0),[l1]=proj.inv(W,0);
+  for(let i=Math.floor(l0/unit);i*unit<l1;i++){if(i%2)continue;const[x0]=proj.f(i*unit,0),[x1]=proj.f((i+1)*unit,0);b.fillRect(x0,0,x1-x0,bw);b.fillRect(x0,H-bw,x1-x0,bw)}
+  const[,a0]=proj.inv(0,H),[,a1]=proj.inv(0,0);
+  for(let i=Math.floor(a0/unit);i*unit<a1;i++){if(i%2)continue;const[,y0]=proj.f(0,i*unit),[,y1]=proj.f(0,(i+1)*unit);b.fillRect(0,y1,bw,y0-y1);b.fillRect(W-bw,y1,bw,y0-y1)}
+  b.strokeStyle=C.ink;b.lineWidth=1;b.strokeRect(bw+.5,bw+.5,W-2*bw-1,H-2*bw-1);
+  // degree labels inside the border
+  b.font="500 12px Barlow,sans-serif";b.fillStyle=C.dim;
+  for(let lon=Math.ceil(l0/step)*step;lon<l1;lon+=step){const[x]=proj.f(lon,0);if(x>40&&x<W-40)b.fillText(lon+"°E",x+3,bw+14)}
+  for(let lat=Math.ceil(a0/step)*step;lat<a1;lat+=step){const[,y]=proj.f(0,lat);if(y>30&&y<H-20)b.fillText(lat+"°N",bw+4,y-3)}
+  // water and land names
+  b.font="italic 600 15px Barlow,sans-serif";b.fillStyle=alpha(C.ink,.55);
+  for(const[n,lon,lat]of[["Persian Gulf",52.4,26.9],["Gulf of Oman",58.6,24.6],["Strait of Hormuz",55.62,26.74]]){const[x,y]=proj.f(lon,lat);if(x>30&&x<W-140&&y>30&&y<H-30)b.fillText(n,x,y)}
+  b.font="600 13px Barlow,sans-serif";b.fillStyle=C.coast;
+  for(const[n,lon,lat]of[["IRAN",55.4,27.85],["OMAN",56.9,24.15],["U.A.E.",54.4,24.0],["Musandam",56.05,26.0],["Bandar Abbas",56.3,27.3],["QATAR",51.1,25.2],["SAUDI ARABIA",48.8,25.6]]){
+    const[x,y]=proj.f(lon,lat);if(x>30&&x<W-100&&y>30&&y<H-30)b.fillText(n,x,y)}
 }
 
 function resize(){
   const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
-  proj=makeProj();if(coast)drawBase();
+  if(!coast)return;proj=makeProj();drawBase();
 }
 
-function chevron(x,y,cog,size,fill){
-  const a=(cog||0)*Math.PI/180;cx.save();cx.translate(x,y);cx.rotate(a);
-  cx.beginPath();cx.moveTo(0,-size);cx.lineTo(size*.6,size*.7);cx.lineTo(0,size*.35);cx.lineTo(-size*.6,size*.7);cx.closePath();
+function chevron(x,y,cog,s,fill){
+  cx.save();cx.translate(x,y);cx.rotate((cog||0)*Math.PI/180);
+  cx.beginPath();cx.moveTo(0,-s);cx.lineTo(s*.6,s*.7);cx.lineTo(0,s*.35);cx.lineTo(-s*.6,s*.7);cx.closePath();
   cx.fillStyle=fill;cx.fill();cx.restore();
 }
 
@@ -191,37 +220,33 @@ function frame(now){
   if(!base||!D){requestAnimationFrame(frame);return}
   const t=Math.max(0,(now-t0)/1000);
   cx.drawImage(base,0,0,W,H);
-  // thermal
   for(const h of D.thermal){const[x,y]=proj.f(h.lon,h.lat);if(x<0||x>W||y<0||y>H)continue;
-    const p=reduce?.5:(Math.sin(t*2+h.lon*7)+1)/2;const r=2+Math.min(6,Math.sqrt(h.frp||1))*.6;
-    cx.fillStyle=`rgba(255,179,138,${.15+.15*p})`;cx.beginPath();cx.arc(x,y,r*2.4,0,7);cx.fill();
-    cx.fillStyle="#ffb38a";cx.beginPath();cx.arc(x,y,r*.6,0,7);cx.fill()}
-  // warning rings
+    const p=reduce?.5:(Math.sin(t*2+h.lon*7)+1)/2,r=2+Math.min(6,Math.sqrt(h.frp||1))*.6;
+    cx.fillStyle=alpha(C.heat,.12+.14*p);cx.beginPath();cx.arc(x,y,r*2.4,0,7);cx.fill();
+    cx.fillStyle=C.heat;cx.beginPath();cx.arc(x,y,r*.6,0,7);cx.fill()}
   for(const w of D.warnings)for(const p of(w.points||[]).slice(0,1)){const[x,y]=proj.f(...p);
-    for(let k=0;k<3;k++){const ph=reduce?k/3:((t/2.4+k/3)%1);cx.strokeStyle=`rgba(255,90,78,${1-ph})`;cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,6+ph*34,0,7);cx.stroke()}
-    cx.fillStyle="#ff5a4e";cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()}
-  // vessel tracks + comet replay along each track
-  for(const v of D.vessels){const tr=v.track||[];if(tr.length<2)continue;const pts=tr.map(p=>proj.f(...p));
-    cx.strokeStyle=v.dark?"#6f858433":"#bff0e633";cx.lineWidth=1.2;cx.beginPath();pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke();
-    if(!reduce&&!v.dark){const ph=((t/6)+(v.mmsi%97)/97)%1;const fi=ph*(pts.length-1),i=Math.floor(fi),f=fi-i;
-      const a=pts[i],b=pts[Math.min(i+1,pts.length-1)];const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
-      cx.fillStyle="#bff0e6aa";cx.beginPath();cx.arc(x,y,1.8,0,7);cx.fill()}}
-  // vessels
+    for(let k=0;k<3;k++){const ph=reduce?k/3:((t/2.4+k/3)%1);cx.strokeStyle=alpha(C.risk,1-ph);cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,6+ph*30,0,7);cx.stroke()}
+    cx.fillStyle=C.risk;cx.beginPath();cx.moveTo(x,y-6);cx.lineTo(x+5,y+4);cx.lineTo(x-5,y+4);cx.closePath();cx.fill()}
+  for(const v of D.vessels){const tr=v.track||[];if(tr.length<2)continue;const pts=tr.map(p=>proj.f(...p)),silent=silentOf(v);
+    cx.strokeStyle=alpha(silent?C.dim:C.track,.55);cx.lineWidth=1.2;cx.setLineDash(silent?[2,3]:[]);cx.beginPath();pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke();cx.setLineDash([]);
+    if(!reduce&&!silent){const ph=((t/6)+(v.mmsi%97)/97)%1,fi=ph*(pts.length-1),i=Math.floor(fi),f=fi-i;
+      const a=pts[i],b=pts[Math.min(i+1,pts.length-1)];
+      cx.fillStyle=C.track;cx.beginPath();cx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2,0,7);cx.fill()}}
   for(const v of D.vessels){const[x,y]=proj.f(v.lon,v.lat);if(x<-10||x>W+10||y<-10||y>H+10)continue;
-    const silent=v.dark||ageH(v.ts)>4;
-    if(silent){cx.strokeStyle="#6f8584";cx.lineWidth=1.2;cx.beginPath();cx.arc(x,y,4.5,0,7);cx.stroke();cx.setLineDash([2,3]);cx.beginPath();cx.arc(x,y,10,0,7);cx.stroke();cx.setLineDash([])}
-    else if((v.sog||0)<0.5){cx.fillStyle="#bff0e6";cx.beginPath();cx.arc(x,y,2.6,0,7);cx.fill()}
-    else chevron(x,y,v.cog,5.5,v===hover?"#ffffff":"#bff0e6")}
+    if(silentOf(v)){cx.strokeStyle=C.dim;cx.lineWidth=1.3;cx.setLineDash([2,3]);cx.beginPath();cx.arc(x,y,6,0,7);cx.stroke();cx.setLineDash([])}
+    else if((v.sog||0)<0.5){cx.fillStyle=C.ship;cx.beginPath();cx.arc(x,y,2.8,0,7);cx.fill()}
+    else chevron(x,y,v.cog,v===hover?7:5.5,v===hover?C.risk:C.ship)}
   requestAnimationFrame(frame);
 }
 
-function nearest(mx,my){let best=null,bd=18*18;for(const v of D.vessels){const[x,y]=proj.f(v.lon,v.lat);const d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;best=v}}return best}
+function nearest(mx,my){let best=null,bd=18*18;for(const v of D.vessels){const[x,y]=proj.f(v.lon,v.lat),d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;best=v}}return best}
 function showTip(e){
-  if(!D)return;const r=cv.getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;hover=nearest(mx,my);const tip=$("tip");
+  if(!D)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;hover=nearest(mx,my);const tip=$("tip");
   if(!hover){tip.style.display="none";return}
-  const silent=hover.dark||ageH(hover.ts)>4;
-  tip.innerHTML=`<b>${esc(hover.name||"MMSI "+hover.mmsi)}</b><br>${esc(hover.type||"Vessel")} · ${esc(hover.sog??"?")} kn<br>${silent?"Silent, last seen ":"Position "}${esc(ago(hover.ts))}`;
-  tip.style.display="block";tip.style.left=Math.min(mx+14,W-250)+"px";tip.style.top=Math.max(8,my-60)+"px";
+  // ships without a recent position are not named: a gap in AIS is not evidence of wrongdoing
+  tip.innerHTML=silentOf(hover)?`<b>Vessel without a recent position</b><br>Last AIS position ${esc(ago(hover.ts))}`
+    :`<b>${esc(hover.name||"MMSI "+hover.mmsi)}</b><br>${esc(hover.type||"Vessel")} · ${esc(hover.sog??"?")} kn<br>Position ${esc(ago(hover.ts))}`;
+  tip.style.display="block";tip.style.left=Math.min(mx+14,W-250)+"px";tip.style.top=Math.max(8,my-64)+"px";
 }
 cv.addEventListener("pointermove",showTip);cv.addEventListener("pointerdown",showTip);
 cv.addEventListener("pointerleave",()=>{hover=null;$("tip").style.display="none"});
@@ -230,12 +255,12 @@ function setView(v){view=v;$("vStrait").setAttribute("aria-pressed",v==="strait"
 $("vStrait").addEventListener("click",()=>setView("strait"));$("vGulf").addEventListener("click",()=>setView("gulf"));
 
 function render(){
-  const inZone=D.vessels.filter(v=>v.zone==="hormuz").length;const silent=D.vessels.filter(v=>v.dark||ageH(v.ts)>4).length;
-  const gen=new Date(D.generated_at);const hm=isNaN(gen)?"":gen.toISOString().slice(11,16)+" UTC";
-  $("stat").innerHTML=`<b>${D.vessels.length}</b> vessels on AIS, <b>${inZone}</b> inside the strait, <b>${silent}</b> silent · <b>${D.warnings.length}</b> warnings · updated ${esc(hm)}`;
+  const inZone=D.vessels.filter(v=>v.zone==="hormuz").length,silent=D.vessels.filter(silentOf).length;
+  const gen=new Date(D.generated_at),hm=isNaN(gen)?"":gen.toISOString().slice(11,16)+" UTC";
+  $("stat").innerHTML=`<b>${D.vessels.length}</b> vessels on AIS, <b>${inZone}</b> in the strait, <b>${silent}</b> without a recent position · <b>${D.warnings.length}</b> warnings · updated ${esc(hm)}`;
   if(D.sample)$("samp").style.display="block";
-  const m=D.marine;if(m)$("sea").textContent=`Mid-strait: waves ${m.wave_m??"?"} m · wind ${m.wind_kmh??"?"} km/h`;
-  const item=(x,cls)=>`<li><span class="t">${x.url?`<a href="${esc(x.url)}" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</span><span class="m">${cls?`<span class="w">${esc(x.id||x.kind)}</span> · `:""}${esc(x.source||"")}${x.ts?" · "+esc(ago(x.ts)):""}</span></li>`;
+  const m=D.marine;if(m)$("sea").textContent=`Mid-strait: waves ${m.wave_m??"?"} m, wind ${m.wind_kmh??"?"} km/h`;
+  const item=(x,w)=>`<li><span class="t">${x.url?`<a href="${esc(x.url)}" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</span><span class="m">${w?`<span class="w">${esc(x.id||x.kind)}</span> · `:""}${esc(x.source||"")}${x.ts?" · "+esc(ago(x.ts)):""}</span></li>`;
   $("warn").innerHTML=D.warnings.length?D.warnings.map(x=>item(x,1)).join(""):'<li class="m">No active warnings for the area in this snapshot.</li>';
   $("news").innerHTML=D.news.length?D.news.slice(0,12).map(x=>item(x,0)).join(""):'<li class="m">No matching news in this snapshot.</li>';
   const cls={ok:"ok",error:"bad",skipped:"skip",sample:"skip",pending:"skip"};
@@ -248,6 +273,8 @@ async function boot(){
   catch(e){$("stat").textContent="Couldn't load the snapshot: "+e.message;return}
   resize();render();requestAnimationFrame(frame);
   const ro=new ResizeObserver(resize);ro.observe(cv);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change",resize);
+  const mo=new MutationObserver(resize);mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }
 boot();
 }
