@@ -52,6 +52,17 @@ def parse_gdelt(payload: dict) -> list[dict]:
     return [x for x in out if x["url"] and x["title"]]
 
 
+# GDELT matches article bodies, so some hits are off-topic (e.g. an airfare column that
+# mentions the Gulf). Keep a headline only if it names the area or shipping/security terms.
+RELEVANT = re.compile(r"\b(hormuz|gulf|iran|oman|emirat|uae|qatar|bahrain|kuwait|iraq|saudi|yemen|houthi|red sea|"
+                      r"strait|tanker|ship|vessel|maritime|naval|navy|seiz|mines?\b|drone|missile|oil\b|crude|lng\b|"
+                      r"freight|insur|war risk|ports?\b|coast guard|irgc)", re.I)
+
+
+def is_relevant(title: str) -> bool:
+    return bool(RELEVANT.search(title or ""))
+
+
 def _gdelt_ts(s: str) -> str | None:
     m = re.match(r"(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z", s or "")
     return f"{m[1]}-{m[2]}-{m[3]}T{m[4]}:{m[5]}:{m[6]}Z" if m else None
@@ -68,7 +79,7 @@ def fetch_gdelt() -> list[dict]:
         payload = json.loads(raw)
     except json.JSONDecodeError as e:  # GDELT answers query errors in plain text
         raise RuntimeError(raw[:160].decode("utf-8", "replace")) from e
-    return parse_gdelt(payload)
+    return [a for a in parse_gdelt(payload) if is_relevant(a["title"])]
 
 
 # ---------------------------------------------------------------- NGA

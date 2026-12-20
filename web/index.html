@@ -59,6 +59,10 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
 #feeds{background:var(--sea2)}
 #feeds .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px}
 #feeds h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.brief{display:block!important;margin-bottom:36px}.brief[hidden]{display:none!important}
+.brief h2 small{font-size:14px;font-weight:400;color:var(--dim);margin-left:8px}
+.brief .k{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;margin:0 0 10px}.brief .k b{font-size:20px}
+.brief ol{margin:0;padding-left:20px}.brief li{margin:6px 0}.brief .m{font-size:13px;color:var(--dim)}
 .feed{list-style:none;margin:0;padding:0}
 .feed li{padding:12px 0;border-top:1px solid var(--line)}
 .feed .t{display:block;font-size:16px}
@@ -68,6 +72,7 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--c)}
 </style>
 <section id="feeds" class="band">
+  <div class="wrap brief" id="brief" hidden></div>
   <div class="wrap">
     <div><h2>Warnings and advisories</h2><ul class="feed" id="warn"></ul></div>
     <div><h2>News in the last 48 hours</h2><ul class="feed" id="news"></ul></div>
@@ -249,11 +254,21 @@ function render(){
   $("srcrows").innerHTML=D.sources.map(s=>`<tr><td><a href="${esc(s.home||(s.url.startsWith("wss")?"https://aisstream.io":s.url))}" rel="noopener">${esc(s.name)}</a></td><td class="${cls[s.status]||""}">${esc(s.status)}${s.status!=="ok"&&s.note?" · "+esc(s.note):""}</td><td>${esc(s.count)}</td><td>${esc((s.fetched_at||"").replace("T"," ").slice(0,16))}</td><td class="small">${esc(s.license)}</td></tr>`).join("");
 }
 
+function renderBrief(b){
+  if(!b||!b.counts)return;const c=b.counts,el=$("brief");
+  const when=new Date(b.generated_at);const d=isNaN(when)?"":when.toISOString().slice(0,16).replace("T"," ")+" UTC";
+  el.innerHTML=`<h2>${b.edition==="morning"?"Morning":"Evening"} brief<small>last ${esc(b.window.hours)} h to ${esc(d)}${b.sample?" · sample data":""}</small></h2>
+  <p class="k"><span><b>${esc(c.new_news)}</b> new articles</span><span><b>${esc(c.new_warnings)}</b> new warnings</span><span><b>${esc(c.max_vessels)}</b> vessels on AIS (peak)</span><span><b>${esc(c.max_thermal)}</b> thermal</span><span><b>${esc(c.max_gaps)}</b> AIS-off events</span></p>
+  ${b.clusters.length?`<ol>${b.clusters.map(k=>`<li><a href="${esc(k.links[0].url)}" rel="noopener">${esc(k.headline)}</a> <span class="m">${esc(k.links[0].source||"")}${k.size>1?` · ${k.size} reports: `+k.links.slice(1).map(l=>`<a href="${esc(l.url)}" rel="noopener">${esc(l.source||"link")}</a>`).join(", "):""}</span></li>`).join("")}</ol>`:'<p class="m">No new matching news in this window.</p>'}
+  <p class="m">${esc(b.method)}${b.sources_down.length?" Sources down or stale: "+esc(b.sources_down.join(", "))+".":""}</p>`;
+  el.hidden=false}
+
 async function boot(){
   const I=window.__INLINE__||{};
   try{[coast,zones,D]=await Promise.all([getJSON("static/coast.json",I.coast),getJSON("static/zones.json",I.zones).then(z=>{listed=z.listed_areas||[];return z.zones}),getJSON("data/snapshot.json",I.snapshot)])}
   catch(e){$("stat").textContent="Couldn't load the snapshot: "+e.message;return}
   resize();render();requestAnimationFrame(frame);
+  getJSON("data/brief.json",I.brief).then(renderBrief).catch(()=>{});
   const ro=new ResizeObserver(resize);ro.observe(cv);
 }
 boot();
