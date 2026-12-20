@@ -1,0 +1,15 @@
+{
+ "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=%28hormuz+OR+%22gulf+of+oman%22+OR+%22persian+gulf%22%29+%28tanker+OR+shipping+OR+vessel%29&mode=artlist&maxrecords=75&format=json&timespan=72h&sort=datedesc",
+ "code": 200,
+ "headers": {
+  "Date": "Sun, 20 Dec 2026 05:15:50 GMT",
+  "Server": "GDELT Server",
+  "Access-Control-Allow-Origin": "*",
+  "Timing-Allow-Origin": "*",
+  "X-XSS-Protection": "1; mode=block",
+  "Cache-Control": "public, max-age=900",
+  "Content-Length": "5329",
+  "Connection": "close",
+  "Content-Type": "application/json; charset=utf-8"
+ }
+}

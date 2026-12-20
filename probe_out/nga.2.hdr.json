@@ -1,0 +1,19 @@
+{
+ "url": "https://msi.nga.mil/api/publications/broadcast-warn?output=json&status=A",
+ "code": 503,
+ "headers": {
+  "Accept-Ranges": "bytes",
+  "Content-Type": "text/html",
+  "ETag": "\"50f3d600a72340649e3dc06313592498:1797622290.751564\"",
+  "Last-Modified": "Fri, 18 Dec 2026 19:31:30 GMT",
+  "Server": "AkamaiNetStorage",
+  "X-Akamai-Transformed": "9 - 0 pmb=mRUM,3",
+  "Cache-Control": "max-age=508",
+  "Expires": "Sun, 20 Dec 2026 05:23:43 GMT",
+  "Date": "Sun, 20 Dec 2026 05:15:15 GMT",
+  "Connection": "close",
+  "Set-Cookie": "akam_nga_msi=d9995b6be99b5c311a3543f65ed863a2; expires=Mon, 31-Dec-2038 23:59:59 GMT; path=/; secure",
+  "Server-Timing": "cdn-cache; desc=HIT",
+  "Strict-Transport-Security": "max-age=31536000 ; includeSubDomains"
+ }
+}

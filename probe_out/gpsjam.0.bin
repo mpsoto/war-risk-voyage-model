@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link rel="icon" href="./favicon.png" />
+	
+		<link href="./_app/immutable/assets/0.BgJ3up4G.css" rel="stylesheet">
+		<link href="./_app/immutable/assets/3.tqNw3Wsb.css" rel="stylesheet"><title>GPSJAM GPS/GNSS Interference Map</title><!-- HEAD_svelte-bh3ohe_START --><meta charset="utf-8"><link rel="preload" as="fetch" crossorigin="anonymous" href="/data/manifest.csv"><link rel="preload" as="fetch" crossorigin="anonymous" href="/data/merged/2026-12-19-h3_4.csv"><style data-svelte-h="svelte-5s9khd">body {
+			font-family: 'B612';
+			background: #222;
+			color: #ddd;
+		}
+	</style><meta name="viewport" content="initial-scale=1,maximum-scale=5"><script defer data-domain="gpsjam.org" src="https://plausible.obliscence.com/js/script.js" data-svelte-h="svelte-my479g"></script><meta name="description" content="GPSJAM GPS/GNSS Interference Map"><meta property="og:url" content="https://gpsjam.obliscence.com/"><meta property="og:type" content="website"><meta property="og:title" content="GPSJAM GPS/GNSS Interference Map"><meta property="og:description" content="Maps showing daily possible GPS interference."><meta property="og:image" content="https://gpsjam.obliscence.com/images/gpsjam-card-preview.png"><meta name="twitter:card" content="summary_large_image"><meta property="twitter:domain" content="gpsjam.org"><meta property="twitter:url" content="https://gpsjam.obliscence.com/"><meta name="twitter:title" content="GPSJAM GPS/GNSS Interference Map"><meta name="twitter:description" content="Maps showing daily possible GPS interference."><meta name="twitter:image" content="https://gpsjam.obliscence.com/images/gpsjam-card-preview.png"><!-- HEAD_svelte-bh3ohe_END -->
+</head>
+
+<body data-sveltekit-preload-data="hover">
+	<div style="display: contents">      <div id="homecontent" class="svelte-1r9n2yj"><h1 class="svelte-1r9n2yj" data-svelte-h="svelte-1666e6k"><a data-sveltekit-reload href="/" class="svelte-1r9n2yj">GPSJAM</a></h1>
+	Daily maps of GPS interference<span class="infolinks maybe-screenshot svelte-1r9n2yj"><br> <a data-sveltekit-reload href="/about/" class="svelte-1r9n2yj">About</a> |
+		<a data-sveltekit-reload href="/faq/" class="svelte-1r9n2yj">FAQ</a></span><br>  <div id="datenav"  class="svelte-1r9n2yj"><button id="prevday" class="maybe-screenshot svelte-1r9n2yj" type="button" title="Previous day (left arrow key)" aria-label="Previous day" disabled><svg viewBox="0 0 10 10" aria-hidden="true" class="svelte-1r9n2yj"><path d="M8 1 2 5l6 4z"></path></svg></button>  <input id="datepicker" class="maybe-screenshot svelte-1r9n2yj" type="date"> <button id="nextday" class="maybe-screenshot svelte-1r9n2yj" type="button" title="Next day (right arrow key)" aria-label="Next day" disabled><svg viewBox="0 0 10 10" aria-hidden="true" class="svelte-1r9n2yj"><path d="M2 1l6 4-6 4z"></path></svg></button> <button id="latestday" class="maybe-screenshot svelte-1r9n2yj" type="button" title="Go to the latest day" disabled>Latest</button>  <button id="playday" class="maybe-screenshot svelte-1r9n2yj" type="button" title="Play the 30 days up to this one (space bar)" disabled>Play</button></div>   <div id="dateissue" class="notice svelte-1r9n2yj" hidden> <a class="maybe-screenshot svelte-1r9n2yj" href="/faq/#incomplete-data" data-svelte-h="svelte-1jp0y2f">Learn more.</a></div>    <div id="settings" class="maybe-screenshot svelte-1r9n2yj"><div id="searchrow"  class="svelte-1r9n2yj"><form role="search" class="svelte-1r9n2yj"><input id="search" type="search" placeholder="Search for a place" aria-label="Search for a place" enterkeyhint="search" class="svelte-1r9n2yj" value=""></form> <button id="optionsbutton" type="button" aria-expanded="false" aria-controls="options" class="svelte-1r9n2yj">Options</button></div>   <div id="options" hidden  class="svelte-1r9n2yj"><label for="view" class="svelte-1r9n2yj" data-svelte-h="svelte-d22pre">Show</label> <select id="view" value="day" class="svelte-1r9n2yj"><option value="day" data-svelte-h="svelte-xi440m">One day</option><optgroup label="Days of high interference"><option value="days30" data-svelte-h="svelte-12vdvig">Last 30 days</option><option value="days90" data-svelte-h="svelte-5kgj24">Last 90 days</option><option value="days365" data-svelte-h="svelte-1h5u93k">Last year</option><option value="since" data-svelte-h="svelte-1hdoecl">Since a date…</option></optgroup><optgroup label="Change"><option value="baseline" data-svelte-h="svelte-mkpf9p">From the 30 days before</option><option value="another" data-svelte-h="svelte-1fbs2km">From another day…</option></optgroup></select>   <label for="basemap" class="svelte-1r9n2yj" data-svelte-h="svelte-o0kk08">Base map</label> <select id="basemap" value="osm" class="svelte-1r9n2yj"><option value="osm">OpenStreetMap</option><option value="ofm-bright-en">OpenFreeMap (English)</option><option value="ofm-dark-en">Dark (English)</option></select> <label for="palette" class="svelte-1r9n2yj" data-svelte-h="svelte-5r03zj">Colors</label> <select id="palette" class="svelte-1r9n2yj"><option value="classic">Classic</option><option value="colorblind">Colorblind-safe</option></select> <label for="mintraffic" class="svelte-1r9n2yj">Hide hexagons with 1 or fewer aircraft</label> <input id="mintraffic" type="range" min="1" max="200" class="svelte-1r9n2yj" value="1"> <label for="overlayfile" class="svelte-1r9n2yj" data-svelte-h="svelte-19s3g0t">Overlay a GeoJSON or KML file</label> <div id="overlay" class="svelte-1r9n2yj"><input id="overlayfile" type="file" accept=".geojson,.json,.kml" autocomplete="off" class="svelte-1r9n2yj"> </div> </div>  <div id="sharerow" class="svelte-1r9n2yj"> <button id="copylink" type="button" disabled class="svelte-1r9n2yj">Copy link</button> <button id="exportpng" type="button" title="Download the map as an image" disabled class="svelte-1r9n2yj">Export PNG</button>  <button id="exportmp4" type="button" title="Download the 30 days up to this one as a video"  disabled class="svelte-1r9n2yj">Export MP4</button></div>  <span class="visually-hidden svelte-1r9n2yj" role="status"></span> </div></div> <div id="map"  class="svelte-1r9n2yj"></div>      <div id="legend" class="maybe-screenshot svelte-1r9n2yj">Level of GPS interference <table><tr><td class="svelte-1r9n2yj"><span class="legend-box svelte-1r9n2yj" style="background-color: #33ff33;" data-svelte-h="svelte-1xosf43"> </span></td> <td class="svelte-1r9n2yj">Low</td> <td class="svelte-1r9n2yj">0-2%</td> </tr><tr><td class="svelte-1r9n2yj"><span class="legend-box svelte-1r9n2yj" style="background-color: #ffdd33;" data-svelte-h="svelte-1xosf43"> </span></td> <td class="svelte-1r9n2yj">Medium</td> <td class="svelte-1r9n2yj">2-10%</td> </tr><tr><td class="svelte-1r9n2yj"><span class="legend-box svelte-1r9n2yj" style="background-color: #ff3333;" data-svelte-h="svelte-1xosf43"> </span></td> <td class="svelte-1r9n2yj">High</td> <td class="svelte-1r9n2yj">> 10%</td> </tr></table> </div> 
+			
+			<script>
+				{
+					__sveltekit_1ivcis7 = {
+						base: new URL(".", location).pathname.slice(0, -1),
+						env: {"PUBLIC_DOMAIN":"gpsjam.org","PUBLIC_SITE_URL":"https://gpsjam.org","PUBLIC_CONTACT_EMAIL":"jjwiseman@gmail.com"}
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("./_app/immutable/entry/start.DfWBaPt3.js"),
+						import("./_app/immutable/entry/app.DAPmbpNC.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 3],
+							data: [null,{type:"data",data:{fullUrl:"https://gpsjam.obliscence.com/",previewUrl:"https://gpsjam.obliscence.com/images/gpsjam-card-preview.png",previewDesc:"Maps showing daily possible GPS interference.",preloads:["/data/manifest.csv","/data/merged/2026-12-19-h3_4.csv"],palette:"classic",view:{kind:"day"}},uses:{search_params:["vs","from","days","level","lat","lon","date","source","ex","palette"],url:1}}],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+</body>
+
+</html>

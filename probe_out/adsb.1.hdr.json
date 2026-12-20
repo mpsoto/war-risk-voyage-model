@@ -1,0 +1,21 @@
+{
+ "url": "https://api.airplanes.live/v2/point/26.55/56.45/60",
+ "code": 403,
+ "headers": {
+  "Date": "Sun, 20 Dec 2026 05:15:58 GMT",
+  "Content-Type": "text/plain; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "close",
+  "Server": "cloudflare",
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET,OPTIONS",
+  "access-control-max-age": "86400",
+  "access-control-expose-headers": "X-Credit-Limit,X-Credit-Remaining,X-Credit-Used,X-Credit-Reset",
+  "access-control-allow-headers": "X-API-Key",
+  "cf-cache-status": "DYNAMIC",
+  "Server-Timing": "cfCacheStatus;desc=\"DYNAMIC\"",
+  "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=wOviPMTZCg%2BWIaQs%2BJjQDHAZxj%2FA4vertf1QDqiH4lZmdzw4Bi0kpqmOA2J5umLt%2FJ1ZpseKh%2BmVfoeBmZ1Xya8Mn1n4aRiG999JXBp7SWeEM0DHfgRSGWoC8aXd6oT3QKbxfg%3D%3D\"}]}",
+  "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "CF-RAY": "a6cc2c18bb61cd01-IAD"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "url": "https://gpsjam.org/",
+ "code": 200,
+ "headers": {
+  "Server": "nginx",
+  "Date": "Sun, 20 Dec 2026 05:15:58 GMT",
+  "Content-Type": "text/html",
+  "Content-Length": "8100",
+  "Connection": "close",
+  "etag": "\"iqpngu\"",
+  "link": "<./_app/immutable/assets/0.BgJ3up4G.css>; rel=\"preload\";as=\"style\"; nopush, <./_app/immutable/assets/3.tqNw3Wsb.css>; rel=\"preload\";as=\"style\"; nopush, <./_app/immutable/entry/start.DfWBaPt3.js>; rel=\"modulepreload\"; nopush, <./_app/immutable/chunks/C4Cx7Bv0.js>; rel=\"modulepreload\"; nopush, <./_app/immutable/chunks/qqD-J_kU.js>; rel=\"modulepreload\"; nopush, <./_app/immutable/entry/app.DAPmbpNC.js>; rel=\"modulepreload\"; nopush, <./_app/immutable/chunks/C1FmrZbK.js>; rel=\"modulepreload\"; nopush, <./_app/immutable/chunks/DNaAPtr_.js>; rel=\"modulepreload\"; nopush, <./_app/immutable/nodes/0.BBcMNuTo.js>; rel=\"modulepreload\"; nopush, <./_app/immutable/nodes/3.DiB9EHDZ.js>; rel=\"modulepreload\"; nopush, <./_app/immutable/chunks/DlOUacOz.js>; rel=\"modulepreload\"; nopush",
+  "x-sveltekit-page": "true"
+ }
+}

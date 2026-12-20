@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="theme-color" content="#000000">
+        <link rel="shortcut icon" href="apology_objects/favicon.ico">
+        <link rel="stylesheet" href="apology_objects/bootstrap.min.css" />
+        <link rel="stylesheet" href="apology_objects/apology.css">
+
+        <!-- Ecobar Script... **IMPORTANT** FOR LOCAL: HTTP   FOR CLOUD: HTTPS -->
+        <script>
+        //set classification of page
+        window.classification = "unclassified";
+        </script>
+        <script src="https://cdn.nga.mil/libs/ecobar/versions/3.1.0/ecobar.min.js" defer></script>
+        <title>Maritime Safety Information</title>
+    
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="PX3CK-RZEZR-UBSGC-2D5XJ-M4UCL",function(){function e(){if(!i){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.parentNode.appendChild(e),i=!0}}function t(e){i=!0;var n,t,a,r,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o.parentNode,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",r=(a.frameElement||a).style,r.width=0,r.height=0,r.border=0,r.display="none",o.parentNode.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void(0);",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=12,window.BOOMR.url=n+"PX3CK-RZEZR-UBSGC-2D5XJ-M4UCL";var o=document.currentScript||document.getElementsByTagName("script")[0],i=!1,r=document.createElement("link");if(r.relList&&"function"==typeof r.relList.supports&&r.relList.supports("preload")&&"as"in r)window.BOOMR.snippetMethod="p",r.href=window.BOOMR.url,r.rel="preload",r.as="script",r.addEventListener("load",e),r.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!i)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.parentNode.appendChild(r);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="vsxknqqx3lmns2zhmrta-f-9a60b15a8-clientnsv4-s.akamaihd.net",o="false"=="true"?2:1,i={"ak.v":"41","ak.cp":"898043","ak.ai":parseInt("574531",10),"ak.ol":"0","ak.cr":1,"ak.ipv":4,"ak.proto":"http/1.1","ak.rid":"28508eb7","ak.r":41484,"ak.a2":n,"ak.m":"dsca","ak.n":"essl","ak.cport":15377,"ak.gh":"23.222.0.217","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"bbr","ak.t":"1797743718","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==7Mu49co9GDdkoL/rmNcaXpP6fPiWv/9mzgdXR6E2fGIHaFip3n5Ns3Ap54R/jQlvKNV6D0b/Hxb3/4LKu5c+Ruk3rwd+qzYEBLms1ROLX7PkNFIXotC1T9Jab5lW8ATO71NXEPEa+l3iA8sgzdKKjva8Z2vP20+DC1C+iTBW5YgkI9PqzUiaI+yUV2U2MmyiYNPlKrVPNY8b8qwlkiuhRfmJyC0kNxcufpOYTKaIF6caBMnB2dbinGJVjUjlbnT1vPPdZ9Gt91ijSqIM6LYPxyHU/iIEoQser5jBenoE2QdvTU0fwCscZfq6aYR78qWjRHjKBwJvpuznKTsXGZLj/L2yhdAKvcd1yLbKtQtVtBQiQa9MQCYQDifCfmm0rH3JDdQghKL8d8GlJ6uxyTNUgWgtWgC9xrRii8r0np/k1yM=","ak.pv":"103","ak.dpoabenc":"","ak.tf":o};if(""!==t)i["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))i["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(i)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:i,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script><script>
+function addVars() {
+    BOOMR.addVar({
+      "akam.msicookie": "a89e0ea993246975261cd71b804c491f"
+    });
+}
+if (document.addEventListener) {
+        document.addEventListener("onBoomerangLoaded", addVars);
+    } else if (document.attachEvent) {
+        document.attachEvent("onpropertychange", function(e) {
+            if (!e) {
+                e = window.event;
+            }
+            if (e && e.propertyName === "onBoomerangLoaded") {
+                addVars();
+            }
+        });
+    }
+</script></head><script>
+function addVars() {
+    BOOMR.addVar({
+      "akam.msicookie": "a89e0ea993246975261cd71b804c491f"
+    });
+}
+if (document.addEventListener) {
+        document.addEventListener("onBoomerangLoaded", addVars);
+    } else if (document.attachEvent) {
+        document.attachEvent("onpropertychange", function(e) {
+            if (!e) {
+                e = window.event;
+            }
+            if (e && e.propertyName === "onBoomerangLoaded") {
+                addVars();
+            }
+        });
+    }
+</script></head>
+    <body>
+        <noscript>
+            You need to enable JavaScript to run this app.
+        </noscript>
+        <!--[if lt IE 9]>
+            This application does not support this version of Internet Explorer, please update to IE 9 or later.
+        <![endif]-->
+        <div id="root" class="app">
+            <section class="nav-panel">
+                <h3 class="page-title">Maritime Safety Information</h3>
+            </section>
+
+            <div class="homebkg">
+                <div class="container">
+                    <div class="row"><br /><br /></div>
+                    <div class="row">
+                        <div class="col-md-8 col-md-offset-2 mb10">
+                            <div class="gray-light-box">
+                                <h3>MSI IS CURRENTLY UNDER MAINTENANCE</h3><br/>
+                                <h6 class="pl10 pr10 text-normal center-align"><b>Announcement</b></h6>
+                                <p class="pl10 pr10 left-align">The Maritime Safety Information (MSI) Portal is currently unavailable. 
+                                    Please take advantage of the helpful resources linked here, MSI will be operational as quickly as possible. We appreciate your patience and understanding during this outage. <br/></p>
+                                <br /><br />
+                                <b>View latest Navigational Warnings</b>
+                                <ul class="bullets center-align ml15">
+                                    <li><a href="apology_objects/DailyMemIV.txt" target="_blank" rel="noopener noreferrer">NAVAREA IV</a></li>
+                                    <li><a href="apology_objects/DailyMemXII.txt" target="_blank" rel="noopener noreferrer">NAVAREA XII</a></li> 
+                                    <li><a href="apology_objects/DailyMemLAN.txt" target="_blank" rel="noopener noreferrer">HYDROLANT</a></li>
+                                    <li><a href="apology_objects/DailyMemPAC.txt" target="_blank" rel="noopener noreferrer">HYDROPAC</a></li> 
+                                    <li><a href="apology_objects/DailyMemARC.txt" target="_blank" rel="noopener noreferrer">HYDROARC</a></li>
+                                </ul>
+                                <ul class="bullets center-align ml15">
+									<li><a href="apology_objects/WPI.zip" download>World Port Index CSV</a></li>
+									<li><a href="apology_objects/MODU_shp.zip" download>MODU Shapefile</a></li>
+									<li><a href="apology_objects/MODU_csv.zip" download>MODU CSV</a></li>
+                                    <li><a href="apology_objects/Whole_World.7z" download>Geo Names Data</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div> 
+
+                    <div class="row">
+                        <div class="col">
+                            <div class="col-md-12">
+                                <div class="gray-light-box">
+                                    <h6 class="pl10 pr10 text-normal center-align"><b>Helpful Links</b></h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <a href="apology_objects/UNTM_202611_NtM_11-2026.pdf" target="_blank" class="btn btn-home">NTM 11/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202610_NtM_10-2026.pdf" target="_blank" class="btn btn-home">NTM 10/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202609_NtM_09-2026.pdf" target="_blank" class="btn btn-home">NTM 09/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202608_NtM_08-2026.pdf" target="_blank" class="btn btn-home">NTM 08/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202607_NtM_07-2026.pdf" target="_blank" class="btn btn-home">NTM 07/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202606_NtM_06-2026.pdf" target="_blank" class="btn btn-home">NTM 06/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202605_NtM_05-2026.pdf" target="_blank" class="btn btn-home">NTM 05/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202604_NtM_04-2026.pdf" target="_blank" class="btn btn-home">NTM 04/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202603_NtM_03-2026.pdf" target="_blank" class="btn btn-home">NTM 03/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202602_NtM_02-2026.pdf" target="_blank" class="btn btn-home">NTM 02/2026 (PDF)</a><br />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <a href="apology_objects/UNTM_202601_NtM_01-2026.pdf" target="_blank" class="btn btn-home">NTM 01/2026 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202552_NtM_52-2025.pdf" target="_blank" class="btn btn-home">NTM 52/2025 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202551_NtM_51-2025.pdf" target="_blank" class="btn btn-home">NTM 51/2025 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202550_NtM_50-2025.pdf" target="_blank" class="btn btn-home">NTM 50/2025 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202549_NtM_49-2025.pdf" target="_blank" class="btn btn-home">NTM 49/2025 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202548_NtM_48-2025.pdf" target="_blank" class="btn btn-home">NTM 48/2025 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202547_NtM_47-2025.pdf" target="_blank" class="btn btn-home">NTM 47/2025 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202546_NtM_46-2025.pdf" target="_blank" class="btn btn-home">NTM 46/2025 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_202545_NtM_45-2025.pdf" target="_blank" class="btn btn-home">NTM 45/2025 (PDF)</a><br />
+                                            <a href="apology_objects/UNTM_Special_Notice.pdf" target="_blank" class="btn btn-home">NTM SPECIAL PARAGRAPHS 2022 EDITION (PDF)</a><br />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row"><br /></div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="col-md-12">
+                                <div class="gray-light-box">
+                                    <h6 class="pl10 pr10 text-normal center-align"><b>Sailing Directions</b></h6>
+                                    <div class="row">
+                                        <div class="col-md-6 left-align">
+                                            <a href="apology_objects/publications/Pub120bk.pdf" target="_blank" class="">Pub 120 - PACIFIC OCEAN AND SOUTHEAST ASIA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub123bk.pdf" target="_blank" class="">Pub 123 - SOUTHWEST COAST OF AFRICA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub124bk.pdf" target="_blank" class="">Pub 124 - EAST COAST OF SOUTH AMERICA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub125bk.pdf" target="_blank" class="">Pub 125 - WEST COAST OF SOUTH AMERICA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub126bk.pdf" target="_blank" class="">Pub 126 - PACIFIC ISLANDS (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub127bk.pdf" target="_blank" class="">Pub 127 - EAST COAST OF AUSTRALIA AND NEW ZEALAND (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub131bk.pdf" target="_blank" class="">Pub 131 - WESTERN MEDITERRANEAN (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub132bk.pdf" target="_blank" class="">Pub 132 - EASTERN MEDITERRANEAN (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub140bk.pdf" target="_blank" class="">Pub 140 - NORTH ATLANTIC OCEAN AND ADJACENT SEAS (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub141bk.pdf" target="_blank" class="">Pub 141 - SCOTLAND (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub142bk.pdf" target="_blank" class="">Pub 142 - IRELAND AND THE WEST COAST OF ENGLAND (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub143bk.pdf" target="_blank" class="">Pub 143 - WEST COAST OF EUROPE AND NORTHWEST AFRICA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub145bk.pdf" target="_blank" class="">Pub 145 - NOVA SCOTIA AND THE ST. LAWRENCE (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub146bk.pdf" target="_blank" class="">Pub 146 - NEWFOUNDLAND, LABRADOR, AND HUDSON BAY (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub147bk.pdf" target="_blank" class="">Pub 147 - CARIBBEAN SEA - VOLUME I (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub148bk.pdf" target="_blank" class="">Pub 148 - CARIBBEAN SEA - VOLUME II (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub153bk.pdf" target="_blank" class="">Pub 153 - WEST COASTS OF MEXICO AND CENTRAL AMERICA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub154bk.pdf" target="_blank" class="">Pub 154 - BRITISH COLUMBIA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub155bk.pdf" target="_blank" class="">Pub 155 - EAST COAST OF RUSSIA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub157bk.pdf" target="_blank" class="">Pub 157 - COASTS OF KOREA AND CHINA (PDF)</a><br />
+                                        </div>
+                                        <div class="col-md-6 left-align">
+                                            <a href="apology_objects/publications/Pub158bk.pdf" target="_blank" class="">Pub 158 - JAPAN - VOLUME I (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub159bk.pdf" target="_blank" class="">Pub 159 - JAPAN - VOLUME II (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub160bk.pdf" target="_blank" class="">Pub 160 - SOUTH ATLANTIC OCEAN AND INDIAN OCEAN (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub161bk.pdf" target="_blank" class="">Pub 161 - SOUTH CHINA SEA AND THE GULF OF THAILAND (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub162bk.pdf" target="_blank" class="">Pub 162 - PHILIPPINE ISLANDS (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub163bk.pdf" target="_blank" class="">Pub 163 - BORNEO, JAWA, SULAWESI, AND NUSA TENGGARA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub164bk.pdf" target="_blank" class="">Pub 164 - NEW GUINEA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub171bk.pdf" target="_blank" class="">Pub 171 - EAST AFRICA AND THE SOUTH INDIAN OCEAN (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub172bk.pdf" target="_blank" class="">Pub 172 - RED SEA AND THE PERSIAN GULF (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub173bk.pdf" target="_blank" class="">Pub 173 - INDIA AND THE BAY OF BENGAL (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub174bk.pdf" target="_blank" class="">Pub 174 - STRAIT OF MALACCA AND SUMATERA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub175bk.pdf" target="_blank" class="">Pub 175 - NORTH, WEST, AND SOUTH COASTS OF AUSTRALIA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub180bk.pdf" target="_blank" class="">Pub 180 - ARCTIC OCEAN (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub181bk.pdf" target="_blank" class="">Pub 181 - GREENLAND AND ICELAND (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub182bk.pdf" target="_blank" class="">Pub 182 - NORTH AND WEST COASTS OF NORWAY (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub183bk.pdf" target="_blank" class="">Pub 183 - NORTH COAST OF RUSSIA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub191bk.pdf" target="_blank" class="">Pub 191 - ENGLISH CHANNEL (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub192bk.pdf" target="_blank" class="">Pub 192 - NORTH SEA (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub193bk.pdf" target="_blank" class="">Pub 193 - SKAGERRAK AND KATTEGAT (PDF)</a><br />
+                                            <a href="apology_objects/publications/Pub200bk.pdf" target="_blank" class="">Pub 200 - ANTARCTICA (PDF)</a><br />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                     <div class="row"><br /></div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="col-md-12">
+                                <div class="gray-light-box">
+                                    <h6 class="pl10 pr10 text-normal center-align"><b>List of Lights</b></h6>
+                                    <div class="row">
+                                        <div class="col-md-12 left-align">
+                                            <a href="apology_objects/publications/NIMA_LoL_NGA_LoL_Pub110.pdf" target="_blank" class="">Pub 110 - Greenland, East Coasts of North and South America, and West Indies (PDF)</a><br />
+                                            <a href="apology_objects/publications/NIMA_LoL_NGA_LoL_Pub111.pdf" target="_blank" class="">Pub 111 - West Coasts of North and South America, Australia, Tasmania, New Zealand, and Pacific Island (PDF)</a><br />
+                                            <a href="apology_objects/publications/NIMA_LoL_NGA_LoL_Pub112.pdf" target="_blank" class="">Pub 112 - Western Pacific and Indian Oceans, Including Persian Gulf and Red Sea (PDF)</a><br />
+                                            <a href="apology_objects/publications/NIMA_LoL_NGA_LoL_Pub113.pdf" target="_blank" class="">Pub 113 - West Coasts of Europe and Africa, Mediterranean Sea, Black Sea, and Sea of Azoz (PDF)</a><br />
+                                            <a href="apology_objects/publications/NIMA_LoL_NGA_LoL_Pub114.pdf" target="_blank" class="">Pub 114 - British Isles, English Channel, and North Sea (PDF)</a><br />
+                                            <a href="apology_objects/publications/NIMA_LoL_NGA_LoL_Pub115.pdf" target="_blank" class="">Pub 115 - Norway, Iceland and Arctic Ocean (PDF)</a><br />
+                                            <a href="apology_objects/publications/NIMA_LoL_NGA_LoL_Pub116.pdf" target="_blank" class="">Pub 116 - Baltic Sea with Kattegat, Belts and Sound and Gulf of Bothnia (PDF)</a><br />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row"><br /></div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="gray-light-box">
+                                <h6 class="pl10 pr10 text-normal center-align"><b>AMERICAN PRACTICAL NAVIGATOR</b></h6>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <a href="apology_objects/Bowditch_Vol_1.pdf" target="_blank" class="btn btn-home">Vol 1 (PDF)</a><br />
+                                        <a href="apology_objects/Bowditch_Vol_2.pdf" target="_blank" class="btn btn-home">Vol 2 (PDF)</a><br />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bottom">
+                <div class="classificationblock">
+                    <div  id="classification">
+                        Dynamic content classified up to UNCLASSIFIED
+                    </div>
+                </div>    
+            </div>
+        </div>
+        <script>
+        window.onload = () => {
+            var ecobarLocalConfig = {
+                "app_id": "MSI174XUT18B8",
+                "network": {
+                    "trackAnalytics" : "false",
+                    "classification": window.classification
+                },
+                "ui": {
+                    "zIndex": "0",    
+                    "hideClassificationWarning": "true",
+                    "hideClassification": "false",
+                    "hideFooter": "true",
+                    "appendFooterToSelector": "#bottom",
+                    "siteContentSelector": "#root"
+                }
+            };
+
+            window.ecobarApp && ecobarApp.init(ecobarLocalConfig);
+        };
+        </script>
+        <!-- Matomo (Geoint App Store + TFII) -->
+        <script type="text/javascript">
+            if(window.classification === "unclassified" || window.classification === "unclassified") {
+                var _paq = _paq || [];
+                pushData(window.location.href);
+                document.addEventListener('click', callback);
+            }
+
+            function callback(e) {
+                var e = window.e || e;
+                if (e.target.tagName !== 'A'){
+                //not a a
+                return;
+                }
+                pushData(event.target.href);
+                return;
+            }
+
+            function pushData(href) {
+                /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+                _paq.push(['setCustomUrl', href]);
+                _paq.push(['setReferrerUrl', window.location.href]);
+                _paq.push(['trackPageView']);
+                _paq.push(['enableaTracking']);
+                _paq.push(['setDocumentTitle', document.domain + "/" + document.title]);
+                _paq.push(["setCookieDomain", "*.msi.stage.east.pass.nga.mil"]);
+
+                (function() {
+                    var u="//gasmetrics.nga.mil/piwik/";
+                    _paq.push(['setTrackerUrl', u+'piwik.php']);
+                    _paq.push(['setSiteId', '297']);
+
+                    var secondaryTracker = "//matomo.east.paas.nga.mil/piwik.php"
+                    var secondarySiteId = 24;
+                    _paq.push(['addTracker', secondaryTracker, secondarySiteId]);
+
+                    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+                    g.type='text/javascript'; g.async=true; g.defer=true; g.src=u+'piwik.js'; s.parentNode.insertBefore(g,s);
+                })();
+            };
+        </script>
+        <!-- End Matomo Code -->
+    </body>
+</html>
