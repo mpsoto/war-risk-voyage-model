@@ -37,6 +37,7 @@ h1,h2{font-weight:800;line-height:1.05;margin:0}
 #views button:focus-visible{outline:2px solid var(--ship);outline-offset:2px}
 #tip{position:absolute;pointer-events:none;background:#06171ee6;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;display:none;max-width:240px}
 #sea{position:absolute;right:max(4vw,16px);bottom:18px;font-size:13px;color:var(--dim);text-align:right}
+#sea a{color:inherit}
 @media(max-width:600px){#sea{bottom:72px;left:max(4vw,16px);text-align:left}}
 </style>
 <section id="hero" aria-label="Live map of the Strait of Hormuz">
@@ -119,7 +120,7 @@ footer p{max-width:900px;margin:0 auto 8px}
 </section>
 <footer>
   <p>Educational project. Nothing here is an insurance quote, a navigational aid or advice. Only ships transmitting AIS appear, and coverage in the Gulf is incomplete; a silent ship is not evidence of wrongdoing.</p>
-  <p>Coastline: Natural Earth (public domain). News: GDELT Project. Warnings: NGA Maritime Safety Information and US MARAD. Thermal: NASA FIRMS. Sea state: Open-Meteo (CC BY 4.0). AIS: aisstream.io. Risk-area outlines are illustrative until replaced with the Joint War Committee listed areas.</p>
+  <p>Coastline: Natural Earth (public domain). News: <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Warnings: NGA Maritime Safety Information (US MARAD advisories linked in the source table). Thermal: NASA FIRMS. Sea state: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), not for navigation. AIS: aisstream.io (its free stream ends 31 December 2026). Listed area: Joint War Committee circular <a href="https://lmalloyds.com/specialist-areas/underwriting/listed-areas/">JWLA-035</a> (16 September 2026, LMA); the whole map window lies inside it. The Strait, Gulf and Gulf of Oman outlines are hand-drawn analysis sub-zones, not JWC boundaries.</p>
 </footer>
 
 <script>
@@ -129,7 +130,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const VIEWS={strait:{w:55.0,e:58.0,s:24.9,n:27.3},gulf:{w:47.5,e:60.5,s:22.5,n:30.6}};
 const COS=Math.cos(26.5*Math.PI/180);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let D=null,coast=null,zones=null,view="strait",W=0,H=0,dpr=1,base=null,proj=null,t0=performance.now(),hover=null;
+let D=null,coast=null,zones=null,listed=[],view="strait",W=0,H=0,dpr=1,base=null,proj=null,t0=performance.now(),hover=null;
 const cv=$("map"),cx=cv.getContext("2d");
 
 async function getJSON(p,inline){if(inline)return inline;const r=await fetch(p,{cache:"no-store"});if(!r.ok)throw new Error(p+" "+r.status);return r.json()}
@@ -154,6 +155,8 @@ function drawBase(){
   b.strokeStyle="#ffffff0d";b.lineWidth=1;b.font="12px Archivo,sans-serif";b.fillStyle="#ffffff40";
   for(let lon=46;lon<=63;lon++){const[x]=proj.f(lon,0);b.beginPath();b.moveTo(x,0);b.lineTo(x,H);b.stroke()}
   for(let lat=20;lat<=32;lat++){const[,y]=proj.f(50,lat);b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke()}
+  // JWC listed area (the whole window lies inside it)
+  for(const a of listed){b.beginPath();a.ring.forEach(([lon,lat],i)=>{const[x,y]=proj.f(lon,lat);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath();b.fillStyle="#ffb34706";b.fill();b.strokeStyle="#ffb34766";b.lineWidth=2;b.stroke()}
   // zones
   b.setLineDash([6,5]);b.lineWidth=1.5;
   for(const z of zones){b.beginPath();z.ring.forEach(([lon,lat],i)=>{const[x,y]=proj.f(lon,lat);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath();
@@ -234,17 +237,17 @@ function render(){
   const gen=new Date(D.generated_at);const hm=isNaN(gen)?"":gen.toISOString().slice(11,16)+" UTC";
   $("stat").innerHTML=`<b>${D.vessels.length}</b> vessels on AIS, <b>${inZone}</b> inside the strait, <b>${silent}</b> silent · <b>${D.warnings.length}</b> warnings · updated ${esc(hm)}`;
   if(D.sample)$("samp").style.display="block";
-  const m=D.marine;if(m)$("sea").textContent=`Mid-strait: waves ${m.wave_m??"?"} m · wind ${m.wind_kmh??"?"} km/h`;
+  const m=D.marine;if(m)$("sea").innerHTML=`Mid-strait: waves ${esc(m.wave_m??"?")} m · wind ${esc(m.wind_kmh??"?")} km/h · <a href="https://open-meteo.com/">Open-Meteo</a>`;
   const item=(x,cls)=>`<li><span class="t">${x.url?`<a href="${esc(x.url)}" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</span><span class="m">${cls?`<span class="w">${esc(x.id||x.kind)}</span> · `:""}${esc(x.source||"")}${x.ts?" · "+esc(ago(x.ts)):""}</span></li>`;
   $("warn").innerHTML=D.warnings.length?D.warnings.map(x=>item(x,1)).join(""):'<li class="m">No active warnings for the area in this snapshot.</li>';
   $("news").innerHTML=D.news.length?D.news.slice(0,12).map(x=>item(x,0)).join(""):'<li class="m">No matching news in this snapshot.</li>';
-  const cls={ok:"ok",error:"bad",skipped:"skip",sample:"skip",pending:"skip"};
+  const cls={ok:"ok",stale:"skip",error:"bad",skipped:"skip",link:"skip",sample:"skip",pending:"skip"};
   $("srcrows").innerHTML=D.sources.map(s=>`<tr><td><a href="${esc(s.url.startsWith("wss")?"https://aisstream.io":s.url)}" rel="noopener">${esc(s.name)}</a></td><td class="${cls[s.status]||""}">${esc(s.status)}${s.status!=="ok"&&s.note?" · "+esc(s.note):""}</td><td>${esc(s.count)}</td><td>${esc((s.fetched_at||"").replace("T"," ").slice(0,16))}</td><td class="small">${esc(s.license)}</td></tr>`).join("");
 }
 
 async function boot(){
   const I=window.__INLINE__||{};
-  try{[coast,zones,D]=await Promise.all([getJSON("static/coast.json",I.coast),getJSON("static/zones.json",I.zones).then(z=>z.zones),getJSON("data/snapshot.json",I.snapshot)])}
+  try{[coast,zones,D]=await Promise.all([getJSON("static/coast.json",I.coast),getJSON("static/zones.json",I.zones).then(z=>{listed=z.listed_areas||[];return z.zones}),getJSON("data/snapshot.json",I.snapshot)])}
   catch(e){$("stat").textContent="Couldn't load the snapshot: "+e.message;return}
   resize();render();requestAnimationFrame(frame);
   const ro=new ResizeObserver(resize);ro.observe(cv);

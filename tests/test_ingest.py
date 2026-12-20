@@ -1,9 +1,13 @@
 import json
+from pathlib import Path
 from datetime import datetime, timezone
 
 from ingest import sources as S
 from ingest.common import load_zones, point_in_ring, zone_for
-from ingest.run import _age_h, dedupe_news, merge_tracks
+from ingest.common import Result, SourceStatus
+from ingest.run import _age_h, carry_forward, dedupe_news, merge_tracks
+
+FIX = Path(__file__).parent / "fixtures"
 from ingest.sample import build_sample
 
 ZONES = load_zones()
@@ -38,12 +42,6 @@ def test_parse_coords_and_nga_filter():
     out = S.parse_nga(p)
     assert [w["id"] for w in out] == ["NAVAREA IX 12/2026"]
     assert out[0]["points"] == [[56.45, 26.55]]
-
-
-def test_parse_marad():
-    html = '<a href="/msci/2026-004-persian-gulf">2026-004 - Persian Gulf, Strait of Hormuz - Iranian threats</a><a href="/x">2026-005 - Black Sea</a><a href="/y">About</a>'
-    out = S.parse_marad(html)
-    assert len(out) == 1 and out[0]["id"] == "MARAD 2026-004" and out[0]["url"].startswith("https://www.maritime.dot.gov/")
 
 
 def test_parse_firms():
@@ -88,3 +86,76 @@ def test_sample_snapshot_shape():
         assert k in s
     assert all("track" in v and "zone" in v for v in s["vessels"])
     json.dumps(s)
+
+
+def test_parse_gdelt_real_payload():
+    out = S.parse_gdelt(json.loads((FIX / "gdelt_artlist.json").read_text()))
+    assert len(out) == 4
+    assert all(o["url"].startswith("https://") and o["ts"].startswith("2026-12-") for o in out)
+    assert {o["lang"] for o in out} >= {"English", "Arabic"}
+
+
+def _res(status, items=()):
+    return Result(SourceStatus(id="x", name="x", url="u", license="l", status=status, note="boom"), list(items))
+
+
+def test_carry_forward_keeps_recent_items():
+    now = datetime(2026, 12, 20, 6, tzinfo=timezone.utc)
+    r = _res("error")
+    carry_forward(r, {"status": "ok", "fetched_at": "2026-12-20T03:00:00Z"}, [{"a": 1}], now)
+    assert r.status.status == "stale" and r.items == [{"a": 1}] and r.status.last_ok == "2026-12-20T03:00:00Z"
+    old = _res("error")
+    carry_forward(old, {"status": "error", "last_ok": "2026-12-10T00:00:00Z"}, [{"a": 1}], now)
+    assert old.status.status == "error" and old.items == []
+    ok = _res("ok", [{"b": 2}])
+    carry_forward(ok, {"status": "ok", "fetched_at": "2026-12-20T03:00:00Z"}, [{"a": 1}], now)
+    assert ok.items == [{"b": 2}]
+
+
+def test_http_get_retries_then_succeeds(monkeypatch):
+    import io
+    import urllib.error
+    from ingest import common
+    calls = []
+
+    class R(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake(req, timeout):
+        calls.append(1)
+        if len(calls) < 3:
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many", {}, None)
+        return R(b"ok")
+    monkeypatch.setattr(common.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(common.time, "sleep", lambda s: None)
+    assert common.http_get("https://x", tries=5, wait=0) == b"ok" and len(calls) == 3
+
+
+def test_jwc_listed_area_ring():
+    from ingest.common import listed_area_for
+    a = "jwla_gulf_indian_ocean"
+    for lon, lat in [(56.45, 26.55), (50.5, 27.5), (48.8, 29.6), (59.0, 24.0), (38.5, 20.0), (45.0, 12.5),
+                     (62.0, 15.0), (50.0, -3.0)]:
+        assert listed_area_for(lon, lat) == a, (lon, lat)
+    for lon, lat in [(34.0, 27.0), (33.9, 26.5), (63.0, 8.0), (70.0, 20.0), (45.0, -10.0)]:
+        assert listed_area_for(lon, lat) is None, (lon, lat)
+    # every hand-drawn sub-zone lies inside the listed area
+    for z in ZONES:
+        assert all(listed_area_for(x, y) == a for x, y in z["ring"]), z["id"]
+
+
+def test_parse_marine_real_payload():
+    sea = json.loads((FIX / "openmeteo_marine.json").read_text())
+    wx = json.loads((FIX / "openmeteo_wx.json").read_text())
+    [m] = S.parse_marine(sea, wx, 56.45, 26.55)
+    assert m["ts"] == "2026-12-20T05:15" and m["wave_m"] == 1.48 and m["wind_kmh"] == 26.6 and m["vis_m"] == 36040
+
+
+def test_parse_marine_error_payload():
+    import pytest
+    with pytest.raises(RuntimeError):
+        S.parse_marine({"error": True, "reason": "bad"}, {}, 0, 0)

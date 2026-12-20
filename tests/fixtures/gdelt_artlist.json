@@ -1,0 +1,45 @@
+{
+ "_fixture": "Real GDELT DOC 2.0 artlist response fetched from GitHub Actions 2026-12-20 05:15 UTC (query: hormuz/gulf of oman/persian gulf + tanker/shipping/vessel, 72h); trimmed to 4 of 13 articles.",
+ "articles": [
+  {
+   "url": "https://www.vetogate.com/5794244",
+   "url_mobile": "",
+   "title": "حريق بناقلة نفط إثر اصطدامها بلغم بحري شرق مضيق هرمز",
+   "seendate": "20261219T010000Z",
+   "socialimage": "",
+   "domain": "vetogate.com",
+   "language": "Arabic",
+   "sourcecountry": "Egypt"
+  },
+  {
+   "url": "https://www.gdnonline.com:443/Details/1416263",
+   "url_mobile": "",
+   "title": "World News : Call for safe passage of commercial ships",
+   "seendate": "20261219T010000Z",
+   "socialimage": "https://www.gdnonline.com/gdnimages/20261219%5C20261219_011824_0.jpg",
+   "domain": "gdnonline.com",
+   "language": "English",
+   "sourcecountry": "United States"
+  },
+  {
+   "url": "https://www.ghanamma.com/2026/12/17/oil-nears-us88-as-gulf-tanker-attacks-spread-2/",
+   "url_mobile": "",
+   "title": "Oil nears US$88 as Gulf tanker attacks spread – Ghanamma . com",
+   "seendate": "20261217T100000Z",
+   "socialimage": "",
+   "domain": "ghanamma.com",
+   "language": "English",
+   "sourcecountry": "Ghana"
+  },
+  {
+   "url": "https://tribune.com.pk/story/2646010/oil-prices-extend-gains-as-middle-east-tanker-attacks-fan-supply-concerns",
+   "url_mobile": "",
+   "title": "Oil prices extend gains as Middle East tanker attacks fan supply concerns",
+   "seendate": "20261217T100000Z",
+   "socialimage": "https://i.tribune.com.pk/media/images/iol1791924456-0/iol1791924456-0-640x480.webp",
+   "domain": "tribune.com.pk",
+   "language": "English",
+   "sourcecountry": "Pakistan"
+  }
+ ]
+}

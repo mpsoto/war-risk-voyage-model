@@ -12,24 +12,22 @@ import csv
 import io
 import json
 import re
-from html.parser import HTMLParser
+import urllib.error
 
 from .common import BBOX, SkipSource, env_key, http_get, http_json, in_bbox
 
 # ---------------------------------------------------------------- registry
 SOURCES = {
     "gdelt": dict(name="GDELT DOC 2.0 news", url="https://api.gdeltproject.org/api/v2/doc/doc",
-                  license="GDELT: free, unrestricted use with citation"),
+                  license="GDELT: unrestricted use without fee; cite and link gdeltproject.org"),
     "nga": dict(name="NGA MSI broadcast warnings (NAVAREA IX)", url="https://msi.nga.mil/api/publications/broadcast-warn",
                 license="US Government work, public domain"),
-    "marad": dict(name="US MARAD MSCI advisories", url="https://www.maritime.dot.gov/msci-advisories",
-                  license="US Government work, public domain"),
     "firms": dict(name="NASA FIRMS VIIRS thermal (24h)", url="https://firms.modaps.eosdis.nasa.gov/api/area/",
-                  license="NASA open data; free MAP_KEY; cite FIRMS"),
+                  license="NASA open data; free MAP_KEY (5,000 calls / 10 min)"),
     "ais": dict(name="aisstream.io AIS positions", url="wss://stream.aisstream.io/v0/stream",
-                license="aisstream.io free tier; check terms (slice 1)"),
+                license="aisstream.io free tier (no published terms); service ends 2026-12-31"),
     "marine": dict(name="Open-Meteo marine + wind", url="https://marine-api.open-meteo.com/v1/marine",
-                   license="CC BY 4.0, attribution required"),
+                   license="CC BY 4.0, non-commercial free tier; not for navigation"),
 }
 
 NEWS_QUERY = '("Strait of Hormuz" OR "Gulf of Oman" OR "Persian Gulf") (tanker OR vessel OR shipping OR seized OR attack OR drone OR mine OR "war risk")'
@@ -56,9 +54,16 @@ def _gdelt_ts(s: str) -> str | None:
 
 
 def fetch_gdelt() -> list[dict]:
-    payload = http_json(SOURCES["gdelt"]["url"], {
+    # GDELT allows one request per 5 s per IP; GitHub runners share IPs, so a
+    # first-try 429 is normal (seen 2026-12-20). Back off and retry.
+    raw = http_get(SOURCES["gdelt"]["url"], {
         "query": NEWS_QUERY + " sourcelang:english", "mode": "artlist",
-        "maxrecords": 75, "format": "json", "timespan": "48h", "sort": "datedesc"})
+        "maxrecords": 75, "format": "json", "timespan": "48h", "sort": "datedesc"},
+        tries=5, wait=8)
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as e:  # GDELT answers query errors in plain text
+        raise RuntimeError(raw[:160].decode("utf-8", "replace")) from e
     return parse_gdelt(payload)
 
 
@@ -98,48 +103,15 @@ def parse_nga(payload: dict) -> list[dict]:
 
 
 def fetch_nga() -> list[dict]:
-    return parse_nga(http_json(SOURCES["nga"]["url"], {"output": "json", "status": "A"}))
-
-
-# ---------------------------------------------------------------- MARAD
-class _Links(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.links, self._href, self._buf = [], None, []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "a":
-            self._href, self._buf = dict(attrs).get("href"), []
-
-    def handle_data(self, data):
-        if self._href is not None:
-            self._buf.append(data)
-
-    def handle_endtag(self, tag):
-        if tag == "a" and self._href is not None:
-            self.links.append((self._href, " ".join("".join(self._buf).split())))
-            self._href = None
-
-
-def parse_marad(html: str) -> list[dict]:
-    p = _Links()
-    p.feed(html)
-    out, seen = [], set()
-    for href, text in p.links:
-        m = re.match(r"(20\d{2}-\d{3})\s*[-–:]?\s*(.*)", text)
-        if not m or href in seen:
-            continue
-        seen.add(href)
-        if not re.search(r"Hormuz|Persian Gulf|Arabian Gulf|Gulf of Oman|Iran|Red Sea|Bab", text, re.I):
-            continue
-        url = href if href.startswith("http") else "https://www.maritime.dot.gov" + href
-        out.append({"id": f"MARAD {m[1]}", "title": m[2] or text, "url": url, "ts": None,
-                    "points": [], "source": "US MARAD", "kind": "advisory"})
-    return out
-
-
-def fetch_marad() -> list[dict]:
-    return parse_marad(http_get(SOURCES["marad"]["url"]).decode("utf-8", "replace"))
+    try:
+        raw = http_get(SOURCES["nga"]["url"], {"output": "json", "status": "A"},
+                       tries=3, wait=10, headers={"Accept": "application/json"})
+    except urllib.error.HTTPError as e:
+        body = e.read()[:30000].decode("utf-8", "replace") if e.fp else ""
+        if "UNDER MAINTENANCE" in body.upper():
+            raise RuntimeError(f"HTTP {e.code}: MSI portal under maintenance") from e
+        raise
+    return parse_nga(json.loads(raw))
 
 
 # ---------------------------------------------------------------- FIRMS
@@ -216,7 +188,13 @@ def fetch_marine() -> list[dict]:
                                                "current": "wave_height,wave_direction,wave_period"})
     wx = http_json("https://api.open-meteo.com/v1/forecast", {"latitude": lat, "longitude": lon,
                                                              "current": "wind_speed_10m,wind_direction_10m,visibility"})
-    c, w = sea.get("current", {}), wx.get("current", {})
+    return parse_marine(sea, wx, lon, lat)
+
+
+def parse_marine(sea: dict, wx: dict, lon: float, lat: float) -> list[dict]:
+    c, w = sea.get("current") or {}, wx.get("current") or {}
+    if not c and not w:
+        raise RuntimeError(str(sea.get("reason") or wx.get("reason") or "no current values")[:160])
     return [{"lat": lat, "lon": lon, "ts": c.get("time"), "wave_m": c.get("wave_height"),
              "wave_dir": c.get("wave_direction"), "wave_s": c.get("wave_period"),
              "wind_kmh": w.get("wind_speed_10m"), "wind_dir": w.get("wind_direction_10m"),

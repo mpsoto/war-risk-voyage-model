@@ -10,12 +10,11 @@ Start with the Strait of Hormuz / Persian Gulf / Gulf of Oman. Later: Red Sea an
 
 Owner: Miguel Soto, MSR analyst with a software background. Portfolio piece: it should read like someone who understands pricing, hedging and scenario analysis built it. Reference for the monitoring feel: tomahawk-technology.com (twice-daily AI news summaries, a VesselFinder AIS embed of Hormuz, an airplanes.live ADS-B link, a NASA FIRMS thermal map). Take inspiration only; copy no code, text or branding.
 
-## Current state (slice 0, done)
+## Current state
 
-- `ingest/`: OSINT fetchers (GDELT news, NGA NAVAREA IX warnings, US MARAD advisories, NASA FIRMS thermal, aisstream.io AIS, Open-Meteo sea state) → `web/data/snapshot.json`; dated log in `data/history/*.jsonl`; `--sample` mode for synthetic data.
-- `.github/workflows/osint-ingest.yml`: runs ingest every 3 hours on GitHub Actions and commits the snapshot. FIRMS and AIS skip cleanly until their secrets exist.
-- `web/index.html`: static front page. Full-width animated chart of the strait (canvas): coastline, illustrative risk zones, vessel tracks with replay, silent-vessel markers, thermal pulses, pinned warnings, Strait / Whole Gulf views, hover tooltips. Below it: warnings and news feeds, model teaser, source status table, attributions. `web/build_preview.py` inlines the data into one HTML file.
-- 11 unit tests (parsers, geofence, track merge, dedupe, sample shape). Parsers were written from provider docs; **none has been run against a live endpoint yet** (the build sandbox can't reach those hosts; Actions can).
+- **Slice 0 (done):** `ingest/` OSINT fetchers → `web/data/snapshot.json` + dated log in `data/history/*.jsonl`; `--sample` mode; `.github/workflows/osint-ingest.yml` every 3 h; static front page `web/index.html` (one canvas: coastline, zones, tracks, thermal, warnings; feeds, source table); `web/build_preview.py`.
+- **Slice 1 (done 2026-12-20):** verified live from GitHub Actions (probe runs on a throwaway branch). Results: Open-Meteo OK; GDELT OK only after retries (shared-IP 429s, now retried with back-off); NGA MSI down for maintenance (HTTP 503), parser still unverified live; US MARAD blocks automated requests (403) → now link-only (`LINK_ONLY` in `ingest/run.py`), not fetched; FIRMS has no key; **aisstream.io closes 2026-12-31** and issues no keys (needs Miguel's decision). A failed source now keeps its last good items for up to 72 h, marked `stale`. Real-payload fixtures in `tests/fixtures/` (GDELT, Open-Meteo). `docs/sources.md` has dated terms, limits and live results for every source and the slice-2 candidates. `web/static/zones.json` now carries the JWC listed area from **JWLA-035 (16 Sep 2026)** as `listed_areas` (water vertices from the circular, land vertices arbitrary); the three hand-drawn sub-zones stay for counting and are labelled as such. Front page credits/links GDELT, Open-Meteo, JWLA-035. 19 tests.
+- Artifacts from Actions can't be downloaded here (blob host blocked) and pushes containing scanned "secrets" are refused: to read a real payload, print it in the job log.
 
 ## Next slices
 

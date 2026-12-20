@@ -96,7 +96,7 @@ def build_sample(seed: int = 7) -> dict:
     warnings = [
         item("warning", "[sample] NGA NAVAREA IX warnings for the Gulf appear here, pinned to their coordinates", 2,
              id="SAMPLE-1", points=[[56.55, 26.45]], zone="hormuz"),
-        item("advisory", "[sample] US MARAD MSCI advisories for the region appear here", 30, id="SAMPLE-2", points=[]),
+        item("advisory", "[sample] Maritime security advisories for the region appear here", 30, id="SAMPLE-2", points=[]),
     ]
     news = [item("news", t, h) for t, h in [
         ("[sample] GDELT headlines about Hormuz shipping stream into this feed", 0.4),
