@@ -1,0 +1,19 @@
+{
+ "note": "Illustrative routes for the estimator. Waypoints are rough sea lanes picked by hand (assumption), not a navigational route; distances are great-circle sums between waypoints, so real distances are somewhat longer. rate_area tags which quoted war-risk rate applies to a leg (null = no area-specific quote). Assumes the cargo is available at each load port (e.g. by pipeline to Yanbu or Fujairah), which is not modelled.",
+ "routes": [
+  {"id": "rt_sin", "name": "Ras Tanura → Singapore, through Hormuz", "kind": "transit",
+   "legs": [
+    {"rate_area": "hormuz", "ibf": true, "pts": [[50.17,26.65],[52.5,26.6],[55.0,26.25],[56.25,26.55],[56.75,26.2],[57.4,25.3]]},
+    {"rate_area": "hormuz", "ibf": true, "pts": [[57.4,25.3],[58.6,24.4],[59.8,22.7]]},
+    {"rate_area": null, "pts": [[59.8,22.7],[66.0,14.5],[80.6,5.7],[95.0,6.0],[97.5,5.5],[100.0,3.0],[103.8,1.25]]}]},
+  {"id": "fuj_sin", "name": "Fujairah → Singapore, outside Hormuz", "kind": "divert",
+   "legs": [
+    {"rate_area": "gulf_outside_hormuz", "ibf": false, "pts": [[56.4,25.12],[57.2,24.6],[58.6,24.0],[59.8,22.7]]},
+    {"rate_area": null, "pts": [[59.8,22.7],[66.0,14.5],[80.6,5.7],[95.0,6.0],[97.5,5.5],[100.0,3.0],[103.8,1.25]]}]},
+  {"id": "ynb_sin", "name": "Yanbu → Singapore, via Bab el-Mandeb", "kind": "divert",
+   "legs": [
+    {"rate_area": "red_sea_west_saudi", "ibf": false, "pts": [[38.05,24.08],[38.4,22.0],[39.6,19.0],[40.8,16.5]]},
+    {"rate_area": "bab_el_mandeb", "ibf": false, "pts": [[40.8,16.5],[42.3,14.3],[43.4,12.6],[45.0,12.1],[48.0,12.5],[51.6,12.4]]},
+    {"rate_area": null, "pts": [[51.6,12.4],[60.0,9.0],[80.6,5.7],[95.0,6.0],[97.5,5.5],[100.0,3.0],[103.8,1.25]]}]}
+ ]
+}

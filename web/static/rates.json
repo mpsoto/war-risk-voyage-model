@@ -1,0 +1,264 @@
+{
+ "generated_from": "data/pricing/ap_observations.csv",
+ "note": "Rate areas map CSV areas as listed in 'csv' (assumption). Within an area the estimator uses the most recent observation published on or before the voyage date.",
+ "areas": {
+  "hormuz": {
+   "label": "Strait of Hormuz / inside the Gulf",
+   "csv": [
+    "hormuz",
+    "persian_gulf",
+    "middle_east_gulf"
+   ],
+   "obs": [
+    {
+     "id": "G01",
+     "published": "2025-06-13",
+     "observed": "2025-06 (pre-escalation; stable ~18 months)",
+     "low": 0.05,
+     "high": 0.07,
+     "basis": "% H&M for 7 days in the Gulf",
+     "vessel": "any",
+     "who": "chartering sources (S&P Platts)",
+     "quote_status": "summary",
+     "url": "https://www.spglobal.com/commodity-insights/en/news-research/latest-news/shipping/061325-maritime-war-risk-premium-could-rise-if-israel-iran-conflict-escalates"
+    },
+    {
+     "id": "G02",
+     "published": "2025-06-19",
+     "observed": "2025-06-19",
+     "low": 0.2,
+     "high": 0.2,
+     "basis": "% H&M (up from 0.125%)",
+     "vessel": "any",
+     "who": "Marcus Baker, Marsh (S&P Platts)",
+     "quote_status": "summary",
+     "url": "https://www.spglobal.com/energy/en/news-research/latest-news/shipping/061925-insurance-rates-jump-in-middle-east-conflict-zones-amid-iran-israel-attacks"
+    },
+    {
+     "id": "G03",
+     "published": "2025-06-24",
+     "observed": "2025-06-23",
+     "low": 0.5,
+     "high": 0.5,
+     "basis": "% of ship value per 7-day voyage (up from ~0.2-0.3% a week earlier)",
+     "vessel": "any",
+     "who": "insurance sources (Reuters)",
+     "quote_status": "verbatim",
+     "url": "https://www.insurancejournal.com/news/international/2025/06/24/828858.htm"
+    },
+    {
+     "id": "G04",
+     "published": "2026-03-03",
+     "observed": "2026-02 (before 2026-02-28)",
+     "low": 0.25,
+     "high": 0.25,
+     "basis": "% of ship value (hull war)",
+     "vessel": "any",
+     "who": "news reports (S&P Global)",
+     "quote_status": "verbatim",
+     "url": "https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/3/marine-war-insurance-for-hormuz-dries-up-as-middle-east-war-intensifies-99283143"
+    },
+    {
+     "id": "G05",
+     "published": "2026-03-03",
+     "observed": "2026-02 (just before strikes)",
+     "low": 0.15,
+     "high": 0.2,
+     "basis": "% H&M",
+     "vessel": "any",
+     "who": "brokers (Argus)",
+     "quote_status": "verbatim-paraphrase",
+     "url": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2795769-explainer-war-risk-insurance-and-awrp"
+    },
+    {
+     "id": "H01",
+     "published": "2026-06-16",
+     "observed": "2026-06 (since outbreak of war; BRS note 2026-06-15)",
+     "low": 10.0,
+     "high": 10.0,
+     "basis": "% of hull value (about)",
+     "vessel": "any",
+     "who": "BRS (S&P Platts)",
+     "quote_status": "verbatim",
+     "url": "https://www.spglobal.com/energy/en/news-research/latest-news/refined-products/061626-hormuz-insurance-costs-deter-clean-tankers-more-than-crude-carriers-brokerage"
+    },
+    {
+     "id": "H04",
+     "published": "2026-06-23",
+     "observed": "2026-06 (before preliminary US-Iran deal)",
+     "low": 4.5,
+     "high": 6.0,
+     "basis": "% of hull value (average)",
+     "vessel": "any",
+     "who": "Marsh (S&P Platts)",
+     "quote_status": "summary",
+     "url": "https://www.spglobal.com/energy/en/news-research/latest-news/shipping/062326-war-cover-available-for-hormuz-trades-but-transit-challenges-remain-insurers"
+    },
+    {
+     "id": "H05",
+     "published": "2026-06-23",
+     "observed": "2026-06 (after deal of 2026-06-18)",
+     "low": 3.0,
+     "high": 4.0,
+     "basis": "% of hull value (average)",
+     "vessel": "any",
+     "who": "Marsh (S&P Platts)",
+     "quote_status": "summary",
+     "url": "https://www.spglobal.com/energy/en/news-research/latest-news/shipping/062326-war-cover-available-for-hormuz-trades-but-transit-challenges-remain-insurers"
+    },
+    {
+     "id": "H06",
+     "published": "2026-07-22",
+     "observed": "2026-07 (some weeks before 2026-07-22)",
+     "low": 1.0,
+     "high": 3.0,
+     "basis": "% of hull value",
+     "vessel": "any",
+     "who": "Marcus Baker, Marsh (S&P Platts)",
+     "quote_status": "summary",
+     "url": "https://www.spglobal.com/energy/en/news-research/latest-news/shipping/072226-middle-east-shipping-insurance-costs-rise-on-hormuz-risks-marsh"
+    },
+    {
+     "id": "H07",
+     "published": "2026-07-23",
+     "observed": "2026-07-22",
+     "low": 7.5,
+     "high": 10.0,
+     "basis": "% of hull value",
+     "vessel": "any",
+     "who": "Marcus Baker, Marsh, via S&P (Al Jazeera)",
+     "quote_status": "verbatim",
+     "url": "https://www.aljazeera.com/economy/2026/7/23/how-shipping-insurance-rates-are-rising-as-hormuz-bab-al-mandeb-shut-down"
+    },
+    {
+     "id": "H08",
+     "published": "2026-12-18",
+     "observed": "2026-12 (recent weeks)",
+     "low": 5.0,
+     "high": 5.0,
+     "basis": "% of ship value (approx.)",
+     "vessel": "any",
+     "who": "David Smith, McGill & Partners (Bloomberg)",
+     "quote_status": "verbatim",
+     "url": "https://news.bloomberglaw.com/insurance/hormuz-war-insurance-costs-rise-after-latest-wave-of-attacks"
+    },
+    {
+     "id": "H09",
+     "published": "2026-12-18",
+     "observed": "2026-12-18",
+     "low": 7.0,
+     "high": 7.0,
+     "basis": "% of ship value (about)",
+     "vessel": "any",
+     "who": "David Smith, McGill & Partners (Bloomberg)",
+     "quote_status": "verbatim",
+     "url": "https://news.bloomberglaw.com/insurance/hormuz-war-insurance-costs-rise-after-latest-wave-of-attacks"
+    }
+   ]
+  },
+  "gulf_outside_hormuz": {
+   "label": "Gulf of Oman, not via Hormuz",
+   "csv": [
+    "persian_gulf_not_via_hormuz"
+   ],
+   "obs": [
+    {
+     "id": "G06",
+     "published": "2026-03-03",
+     "observed": "2026-03 (early)",
+     "low": 1.0,
+     "high": 1.0,
+     "basis": "% of ship value for 7 days, Gulf calls without transiting Hormuz (up to)",
+     "vessel": "any",
+     "who": "David Smith, McGill & Partners (S&P Global)",
+     "quote_status": "verbatim",
+     "url": "https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/3/marine-war-insurance-for-hormuz-dries-up-as-middle-east-war-intensifies-99283143"
+    }
+   ]
+  },
+  "bab_el_mandeb": {
+   "label": "Bab el-Mandeb / southern Red Sea",
+   "csv": [
+    "bab_el_mandeb",
+    "red_sea"
+   ],
+   "obs": [
+    {
+     "id": "R01",
+     "published": "2024-01-16",
+     "observed": "2024-01 (week before 2024-01-16)",
+     "low": 0.7,
+     "high": 0.7,
+     "basis": "% of ship value per 7-day voyage",
+     "vessel": "any",
+     "who": "insurance industry sources (Reuters)",
+     "quote_status": "verbatim",
+     "url": "https://www.insurancejournal.com/news/international/2024/01/16/755775.htm"
+    },
+    {
+     "id": "R02",
+     "published": "2024-01-16",
+     "observed": "2024-01-16",
+     "low": 1.0,
+     "high": 1.0,
+     "basis": "% of ship value (around)",
+     "vessel": "any",
+     "who": "insurance industry sources (Reuters)",
+     "quote_status": "verbatim",
+     "url": "https://www.insurancejournal.com/news/international/2024/01/16/755775.htm"
+    },
+    {
+     "id": "R03",
+     "published": "2025-07-08",
+     "observed": "2025-07 (after 2025-07-06/07 attacks)",
+     "low": 0.7,
+     "high": 0.7,
+     "basis": "% of hull value (at least; up from 0.3%)",
+     "vessel": "any",
+     "who": "insurance source (S&P Platts)",
+     "quote_status": "summary",
+     "url": "https://www.spglobal.com/energy/en/news-research/latest-news/shipping/070825-houthi-attacks-boost-insurance-rates-ship-traffic-not-yet-affected"
+    },
+    {
+     "id": "R04",
+     "published": "2026-07-23",
+     "observed": "2026-07-22",
+     "low": 0.5,
+     "high": 0.5,
+     "basis": "% of hull value (up from 0.3%)",
+     "vessel": "any",
+     "who": "Marcus Baker, Marsh, via S&P (Al Jazeera)",
+     "quote_status": "verbatim",
+     "url": "https://www.aljazeera.com/economy/2026/7/23/how-shipping-insurance-rates-are-rising-as-hormuz-bab-al-mandeb-shut-down"
+    }
+   ]
+  },
+  "red_sea_west_saudi": {
+   "label": "Red Sea off western Saudi Arabia",
+   "csv": [
+    "red_sea_west_saudi"
+   ],
+   "obs": [
+    {
+     "id": "R05",
+     "published": "2026-07-23",
+     "observed": "2026-07-22",
+     "low": 0.1,
+     "high": 0.1,
+     "basis": "% of hull value (not via Bab el-Mandeb)",
+     "vessel": "any",
+     "who": "Marcus Baker, Marsh, via S&P (Al Jazeera)",
+     "quote_status": "verbatim",
+     "url": "https://www.aljazeera.com/economy/2026/7/23/how-shipping-insurance-rates-are-rising-as-hormuz-bab-al-mandeb-shut-down"
+    }
+   ]
+  }
+ },
+ "type_factor": {
+  "source": [
+   "H02",
+   "H03"
+  ],
+  "clean_over_crude": 1.488
+ }
+}
