@@ -5,7 +5,17 @@ UA = "war-risk-voyage-model/0.1 (educational OSINT monitor; github.com/mpsoto)"
 def get(name, url, hdr=None, tries=1, wait=0):
     for i in range(tries):
         if i: time.sleep(wait)
-        req = urllib.request.Request(url, headers={"User-Agent": UA, **(hdr or {})})
+        reimport os
+if os.environ.get("ROUND") == "2":
+    get("om_marine", "https://marine-api.open-meteo.com/v1/marine?latitude=26.55&longitude=56.45&current=wave_height,wave_direction,wave_period")
+    get("om_wx", "https://api.open-meteo.com/v1/forecast?latitude=26.55&longitude=56.45&current=wind_speed_10m,wind_direction_10m,visibility")
+    get("nga", "https://msi.nga.mil/api/publications/broadcast-warn?output=json&status=A", {"Accept": "application/json"})
+    get("ukmto_page", "https://www.ukmto.org/_next/static/chunks/pages/%5B%5B...path%5D%5D-7ab1a0549dad6146.js")
+    get("ukmto_46", "https://www.ukmto.org/_next/static/chunks/46-171999d33f83924b.js")
+    get("ukmto_670", "https://www.ukmto.org/_next/static/chunks/670-ae9317776179a5ca.js")
+    get("ukmto_app", "https://www.ukmto.org/_next/static/chunks/pages/_app-4fab683a7dd5c70e.js")
+    raise SystemExit
+q = urllib.request.Request(url, headers={"User-Agent": UA, **(hdr or {})})
         try:
             with urllib.request.urlopen(req, timeout=40) as r:
                 body, code, h = r.read(), r.status, dict(r.headers)
