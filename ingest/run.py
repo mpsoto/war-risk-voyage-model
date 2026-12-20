@@ -12,6 +12,15 @@ from datetime import datetime, timezone
 from . import sources as S
 from .common import HISTORY, SNAPSHOT, SourceStatus, load_zones, run_source, utcnow, zone_for
 
+STALE_MAX_H = 72      # keep a failed source's last good items this long
+
+# Sources we link to but do not fetch, with the reason (checked from GitHub Actions).
+LINK_ONLY = {
+    "marad": dict(name="US MARAD MSCI advisories", url="https://www.maritime.dot.gov/msci-advisories",
+                  license="US Government work, public domain",
+                  note="linked, not fetched: the site's CDN refuses automated requests (HTTP 403, 2026-12-20)"),
+}
+
 TRACK_POINTS = 24      # positions kept per vessel across runs
 TRACK_MAX_AGE_H = 12   # drop vessels not seen for this long
 
@@ -77,19 +86,41 @@ def append_history(snap: dict) -> None:
                             "vessels": len(snap["vessels"]), "thermal": len(snap["thermal"])}) + "\n")
 
 
+def carry_forward(res, prev_status: dict | None, prev_items: list, now: datetime) -> None:
+    """If a source failed this run, keep its last good items (up to STALE_MAX_H old)
+    and mark it 'stale', so one outage doesn't blank the page."""
+    st = res.status
+    if st.status != "error" or not prev_status:
+        return
+    st.last_ok = prev_status.get("last_ok") or (prev_status.get("fetched_at") if prev_status.get("status") == "ok" else None)
+    if prev_items and st.last_ok and _age_h(st.last_ok, now) <= STALE_MAX_H:
+        res.items = prev_items
+        st.status, st.count = "stale", len(prev_items)
+        st.note = f"{st.note} · showing items from {st.last_ok}"[:240]
+
+
 def build_live() -> dict:
     now = datetime.now(timezone.utc)
     zones = load_zones()
     prev = json.loads(SNAPSHOT.read_text()) if SNAPSHOT.exists() else {}
-    prev_vessels = [] if prev.get("sample") else prev.get("vessels", [])
+    if prev.get("sample"):
+        prev = {}
+    prev_vessels = prev.get("vessels", [])
+    prev_st = {s["id"]: s for s in prev.get("sources", [])}
+    prev_warn = prev.get("warnings", [])
 
     st = {k: SourceStatus(id=k, **v) for k, v in S.SOURCES.items()}
     news = run_source(st["gdelt"], S.fetch_gdelt)
     nga = run_source(st["nga"], S.fetch_nga)
-    marad = run_source(st["marad"], S.fetch_marad)
     firms = run_source(st["firms"], S.fetch_firms)
     ais = run_source(st["ais"], S.fetch_ais)
     marine = run_source(st["marine"], S.fetch_marine)
+
+    carry_forward(news, prev_st.get("gdelt"), prev.get("news", []), now)
+    carry_forward(nga, prev_st.get("nga"), [w for w in prev_warn if w.get("source") == "NGA MSI"], now)
+    carry_forward(firms, prev_st.get("firms"), prev.get("thermal", []), now)
+    carry_forward(marine, prev_st.get("marine"), [prev["marine"]] if prev.get("marine") else [], now)
+    links = [SourceStatus(id=k, status="link", fetched_at=utcnow(), **v) for k, v in LINK_ONLY.items()]
 
     for w in nga.items:
         w["zone"] = zone_for(*w["points"][0], zones) if w["points"] else None
@@ -99,10 +130,10 @@ def build_live() -> dict:
     return {
         "generated_at": utcnow(),
         "sample": False,
-        "sources": [s.dict() for s in st.values()],
+        "sources": [s.dict() for s in st.values()] + [s.dict() for s in links],
         "vessels": merge_tracks(prev_vessels, ais.items, zones, now),
         "thermal": firms.items,
-        "warnings": nga.items + marad.items,
+        "warnings": nga.items,
         "news": dedupe_news(news.items)[:40],
         "marine": marine.items[0] if marine.items else None,
     }
@@ -124,6 +155,7 @@ def main() -> None:
           f"{len(snap['warnings'])} warnings, {len(snap['news'])} news")
     for s in snap["sources"]:
         print(f"  {s['id']:7s} {s['status']:8s} {s['count']:4d}  {s['note']}")
+    return snap
 
 
 if __name__ == "__main__":

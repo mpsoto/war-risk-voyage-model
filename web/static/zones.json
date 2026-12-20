@@ -1,23 +1,240 @@
 {
-  "note": "ILLUSTRATIVE boundaries drawn by hand for the front-page map. Slice 1 replaces them with the boundaries in the current JWC Listed Areas circular (LMA) and cites it in docs/sources.md. Do not use these for pricing until then.",
-  "zones": [
-    {
-      "id": "hormuz",
-      "name": "Strait of Hormuz",
-      "kind": "chokepoint",
-      "ring": [[55.6, 26.0], [56.2, 25.95], [56.9, 26.2], [57.2, 26.9], [56.6, 27.25], [55.8, 26.95], [55.4, 26.55], [55.6, 26.0]]
-    },
-    {
-      "id": "gulf_of_oman",
-      "name": "Gulf of Oman",
-      "kind": "approach",
-      "ring": [[56.9, 26.2], [56.4, 24.4], [58.6, 22.6], [61.8, 24.9], [61.6, 25.3], [57.6, 25.8], [57.2, 26.9], [56.9, 26.2]]
-    },
-    {
-      "id": "persian_gulf",
-      "name": "Persian Gulf",
-      "kind": "inside",
-      "ring": [[48.0, 30.2], [50.2, 29.9], [51.4, 28.0], [53.4, 26.9], [55.4, 26.55], [55.6, 26.0], [54.2, 24.3], [52.0, 23.9], [51.0, 24.6], [50.1, 26.2], [48.6, 28.0], [48.0, 30.2]]
-    }
-  ]
+ "note": "zones: hand-drawn analysis sub-zones (illustrative). listed_areas: Joint War Committee listed area traced from the circular's boundary points; sea-side vertices are the circular's coordinates, land-side vertices are arbitrary points on land that close the ring, and the Egyptian territorial-waters exclusion is approximated by a line about 12 nm off the coast. Named countries' ports and 12 nm waters (Bahrain, Iran, Iraq, Kuwait, Oman, Qatar, Saudi Arabia, UAE, Yemen; Djibouti, Eritrea, Somalia) are also listed; those inside the ring are covered by it.",
+ "listed_areas": [
+  {
+   "id": "jwla_gulf_indian_ocean",
+   "name": "Persian/Arabian Gulf, Gulf of Oman, Indian Ocean, Gulf of Aden and Southern Red Sea",
+   "circular": "JWLA-035",
+   "circular_date": "2026-09-16",
+   "url": "https://lmalloyds.com/wp-content/uploads/2026/09/JWLA-035-Black-Sea.pdf",
+   "index_url": "https://lmalloyds.com/specialist-areas/underwriting/listed-areas/",
+   "checked": "2026-12-20",
+   "boundary_points": {
+    "northwest": "Red Sea, south of 25.5N (not including Egyptian territorial waters)",
+    "northeast": "Pakistan coastline at 25\u00b019'15\"N, 65\u00b0E",
+    "east": "10\u00b048'N 65\u00b0E, thence 10\u00b048'N 60\u00b015'E, thence 6\u00b045'S 48\u00b045'E",
+    "southwest": "Somalia border at 1\u00b040'S 41\u00b034'E to 6\u00b045'S 48\u00b045'E"
+   },
+   "ring": [
+    [
+     34.85,
+     25.5
+    ],
+    [
+     37.0,
+     25.5
+    ],
+    [
+     44.0,
+     29.5
+    ],
+    [
+     47.5,
+     31.5
+    ],
+    [
+     50.0,
+     31.0
+    ],
+    [
+     56.0,
+     28.8
+    ],
+    [
+     61.6,
+     26.0
+    ],
+    [
+     65.0,
+     26.5
+    ],
+    [
+     65.0,
+     25.3208
+    ],
+    [
+     65.0,
+     10.8
+    ],
+    [
+     60.25,
+     10.8
+    ],
+    [
+     48.75,
+     -6.75
+    ],
+    [
+     41.5667,
+     -1.6667
+    ],
+    [
+     40.0,
+     4.0
+    ],
+    [
+     38.0,
+     14.0
+    ],
+    [
+     36.5,
+     18.0
+    ],
+    [
+     37.1,
+     22.0
+    ],
+    [
+     36.1,
+     23.0
+    ],
+    [
+     36.0,
+     23.9
+    ],
+    [
+     35.15,
+     25.0
+    ]
+   ]
+  }
+ ],
+ "zones": [
+  {
+   "id": "hormuz",
+   "name": "Strait of Hormuz",
+   "kind": "chokepoint",
+   "ring": [
+    [
+     55.6,
+     26.0
+    ],
+    [
+     56.2,
+     25.95
+    ],
+    [
+     56.9,
+     26.2
+    ],
+    [
+     57.2,
+     26.9
+    ],
+    [
+     56.6,
+     27.25
+    ],
+    [
+     55.8,
+     26.95
+    ],
+    [
+     55.4,
+     26.55
+    ],
+    [
+     55.6,
+     26.0
+    ]
+   ],
+   "note": "Hand-drawn analysis sub-zone for counting vessels and events; not a JWC boundary. Lies wholly inside the JWLA-035 listed area."
+  },
+  {
+   "id": "gulf_of_oman",
+   "name": "Gulf of Oman",
+   "kind": "approach",
+   "ring": [
+    [
+     56.9,
+     26.2
+    ],
+    [
+     56.4,
+     24.4
+    ],
+    [
+     58.6,
+     22.6
+    ],
+    [
+     61.8,
+     24.9
+    ],
+    [
+     61.6,
+     25.3
+    ],
+    [
+     57.6,
+     25.8
+    ],
+    [
+     57.2,
+     26.9
+    ],
+    [
+     56.9,
+     26.2
+    ]
+   ],
+   "note": "Hand-drawn analysis sub-zone for counting vessels and events; not a JWC boundary. Lies wholly inside the JWLA-035 listed area."
+  },
+  {
+   "id": "persian_gulf",
+   "name": "Persian Gulf",
+   "kind": "inside",
+   "ring": [
+    [
+     48.0,
+     30.2
+    ],
+    [
+     50.2,
+     29.9
+    ],
+    [
+     51.4,
+     28.0
+    ],
+    [
+     53.4,
+     26.9
+    ],
+    [
+     55.4,
+     26.55
+    ],
+    [
+     55.6,
+     26.0
+    ],
+    [
+     54.2,
+     24.3
+    ],
+    [
+     52.0,
+     23.9
+    ],
+    [
+     51.0,
+     24.6
+    ],
+    [
+     50.1,
+     26.2
+    ],
+    [
+     48.6,
+     28.0
+    ],
+    [
+     48.0,
+     30.2
+    ]
+   ],
+   "note": "Hand-drawn analysis sub-zone for counting vessels and events; not a JWC boundary. Lies wholly inside the JWLA-035 listed area."
+  }
+ ]
 }

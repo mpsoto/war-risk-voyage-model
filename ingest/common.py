@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field, asdict
@@ -25,16 +26,33 @@ def utcnow() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def http_get(url: str, params: dict | None = None, timeout: int = 30) -> bytes:
+RETRY_CODES = {429, 500, 502, 503, 504}
+
+
+def http_get(url: str, params: dict | None = None, timeout: int = 30,
+             tries: int = 1, wait: float = 10.0, headers: dict | None = None) -> bytes:
+    """GET with optional retries on 429/5xx. Waits `wait` seconds (or Retry-After,
+    capped at 60) between tries, doubling each time."""
     if params:
         url = f"{url}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in RETRY_CODES or i == tries - 1:
+                raise
+            ra = e.headers.get("Retry-After", "") if e.headers else ""
+            delay = min(float(ra), 60.0) if ra.isdigit() else wait * (2 ** i)
+            time.sleep(delay)
+    raise RuntimeError("unreachable")
 
 
-def http_json(url: str, params: dict | None = None, timeout: int = 30):
-    return json.loads(http_get(url, params, timeout))
+def http_json(url: str, params: dict | None = None, timeout: int = 30, **kw):
+    return json.loads(http_get(url, params, timeout, **kw))
+
+
 
 
 @dataclass
@@ -43,8 +61,9 @@ class SourceStatus:
     name: str
     url: str
     license: str
-    status: str = "pending"  # ok | error | skipped | pending
+    status: str = "pending"  # ok | stale | error | skipped | link | pending
     fetched_at: str | None = None
+    last_ok: str | None = None  # last successful fetch; stale items date from here
     count: int = 0
     note: str = ""
 
@@ -64,7 +83,7 @@ def run_source(status: SourceStatus, fn, *args) -> Result:
     try:
         items = fn(*args)
         status.status, status.count = "ok", len(items)
-        status.fetched_at = utcnow()
+        status.fetched_at = status.last_ok = utcnow()
         status.note = status.note or f"{time.time() - t0:.1f}s"
         return Result(status, items)
     except SkipSource as e:
@@ -104,6 +123,18 @@ def point_in_ring(lon: float, lat: float, ring: list) -> bool:
 
 def load_zones() -> list[dict]:
     return json.loads((STATIC / "zones.json").read_text())["zones"]
+
+
+def load_listed_areas() -> list[dict]:
+    return json.loads((STATIC / "zones.json").read_text()).get("listed_areas", [])
+
+
+def listed_area_for(lon: float, lat: float, areas: list[dict] | None = None) -> str | None:
+    """JWC listed area containing the point (sea points only are meaningful)."""
+    for a in areas if areas is not None else load_listed_areas():
+        if point_in_ring(lon, lat, a["ring"]):
+            return a["id"]
+    return None
 
 
 def zone_for(lon: float, lat: float, zones: list[dict]) -> str | None:
