@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -193,3 +194,10 @@ def test_gdelt_relevance_filter_on_real_titles():
     kept = [o["source"] for o in out if S.is_relevant(o["title"])]
     assert "gdnonline.com" in kept and "tribune.com.pk" in kept
     assert not S.is_relevant("Analysis : Stuck at the top : Indonesia inflexible airfares - Academia")
+
+
+def test_workflow_passes_every_key_the_fetchers_read():
+    root = Path(__file__).resolve().parents[1]
+    names = set(re.findall(r'env_key\("(\w+)"\)', (root / "ingest" / "sources.py").read_text()))
+    workflow = (root / ".github" / "workflows" / "osint-ingest.yml").read_text()
+    assert names and all(f"{n}: ${{{{ secrets.{n} }}}}" in workflow for n in names)

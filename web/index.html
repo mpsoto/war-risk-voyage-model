@@ -317,7 +317,7 @@ function runEst(){
   const res=EST.routes.routes.map(r=>WarRiskModel.estimate(r,inp,EST.rates,EST.ring));
   $("est-rows").innerHTML=res.map(e=>`<tr><td>${esc(e.name)}<span class="m">${esc(Math.round(e.totalNm).toLocaleString("en-US"))} nm</span></td><td>${e.days.toFixed(1)} <span class="m">${e.daysListed.toFixed(1)} in listed area</span></td><td>${e.periods}</td>
   <td>${e.obs?`${e.ratePct.toFixed(2)}%<span class="m">${esc(EST.rates.areas[e.rateArea].label)}: <a href="${esc(e.obs.url)}" rel="noopener">${esc(e.obs.id)}</a>, ${esc(e.obs.published)}${e.obsAgeDays>60?` · <span class="bad">${e.obsAgeDays} days old</span>`:""}${e.obs.quote_status==="summary"?" · unverified quote":""}</span>`:'<span class="m">no quote on or before this date</span>'}</td>
-  <td><b>${usd(e.apUsd)}</b></td><td>${usd(e.crewBonusUsd)}${e.ibfDays>0?`<span class="m">${Math.max(5,Math.ceil(e.ibfDays))} days in IBF warlike area</span>`:""}</td></tr>`).join("");
+  <td><b>${e.apUsd===null?"n/a":usd(e.apUsd)}</b></td><td>${usd(e.crewBonusUsd)}${e.ibfDays>0?`<span class="m">${Math.max(5,Math.ceil(e.ibfDays))} days in IBF warlike area</span>`:""}</td></tr>`).join("");
 }
 async function bootEst(I){
   try{const [routes,rates,z]=await Promise.all([getJSON("static/routes.json",I.routes),getJSON("static/rates.json",I.rates),getJSON("static/zones.json",I.zones)]);

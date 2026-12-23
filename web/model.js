@@ -67,7 +67,8 @@
     const typeF = inputs.vessel === "clean" ? rates.type_factor.clean_over_crude : 1;
     const linkF = inputs.linkFactor > 0 ? inputs.linkFactor : 1;
     const ratePct = best ? pick(best.obs, inputs.point) * typeF * linkF : 0;
-    const ap = periods * ratePct / 100 * inputs.hullUsd;
+    // No quote on or before the date: the premium is unknown (null), not zero.
+    const ap = best || !periods ? periods * ratePct / 100 * inputs.hullUsd : null;
     const ibfDays = hours(m.ibfNm) / 24;
     const crew = ibfDays > 0 ? Math.max(5, Math.ceil(ibfDays)) * (inputs.crewWagesPerDay || 0) : 0;
     const ageDays = best ? Math.round((Date.parse(inputs.date) - Date.parse(best.obs.published)) / 864e5) : null;
@@ -75,7 +76,7 @@
       id: route.id, name: route.name, kind: route.kind,
       totalNm: m.totalNm, days: hours(m.totalNm) / 24, listedNm: m.listedNm, daysListed, periods,
       rateArea: best && best.area, obs: best && best.obs, obsAgeDays: ageDays,
-      typeFactor: typeF, linkFactor: linkF, ratePct, apUsd: ap, ibfDays, crewBonusUsd: crew, totalUsd: ap + crew,
+      typeFactor: typeF, linkFactor: linkF, ratePct, apUsd: ap, ibfDays, crewBonusUsd: crew, totalUsd: ap === null ? null : ap + crew,
     };
   }
 

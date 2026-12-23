@@ -77,4 +77,4 @@ def test_factors_periods_and_crew(res):
     assert res["slow"]["periods"] > 1 and res["slow"]["apUsd"] == pytest.approx(res["slow"]["periods"] * 7_000_000)
     assert res["crew"]["crewBonusUsd"] == 5000  # under five days in the IBF area still pays five
     assert res["early"]["obs"]["id"] == "G02"  # date filter picks the quote valid then
-    assert res["none"]["obs"] is None and res["none"]["apUsd"] == 0
+    assert res["none"]["obs"] is None and res["none"]["apUsd"] is None and res["none"]["totalUsd"] is None  # unknown, not free
